@@ -272,7 +272,6 @@ class ShoppingCart {
 
     try {
       const { complete, value } = await this._addressElement.getValue();
-      console.log('Address element value:', JSON.stringify(value));
       if (!complete) {
         throw new Error('Please fill in your full shipping address.');
       }

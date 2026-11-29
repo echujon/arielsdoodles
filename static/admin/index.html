@@ -15,9 +15,24 @@
       link.href = '/admin/config.local.yml';
       document.head.appendChild(link);
     }
+
+    // Keep the editor open after Save, so the shop status line stays in view.
+    // Only sets the default: a choice made in the admin's settings is kept.
+    try {
+      const prefs = JSON.parse(localStorage.getItem('sveltia-cms.prefs') || '{}') || {};
+      if (!('closeOnSave' in prefs)) {
+        prefs.closeOnSave = false;
+        localStorage.setItem('sveltia-cms.prefs', JSON.stringify(prefs));
+      }
+    } catch (e) { /* storage unavailable: Sveltia's own default applies */ }
   </script>
 </head>
 <body>
-  <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+  <!-- Pinned so a new Sveltia release can't change the admin without warning -->
+  <script src="https://unpkg.com/@sveltia/cms@5.0.3/dist/sveltia-cms.js"></script>
+  <!-- Shop item preview that looks like the real product page -->
+  <script src="/admin/preview.js"></script>
+  <!-- "Add to Shop" button with Stripe setup status for shop items -->
+  <script src="/admin/shop-status.js"></script>
 </body>
 </html>

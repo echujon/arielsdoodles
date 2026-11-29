@@ -15,6 +15,10 @@
 
 	<!-- Wrapper -->
 	<div id="wrapper" class="{{.Params.id}}-page divided">
+		{{- if and (eq .Section "shop") (not site.Params.enableShop) }}
+		{{/* Shown on every shop page until enableShop is turned on */}}
+		<p class="shop-coming-soon">Our shop is coming soon! Items can't be purchased just yet.</p>
+		{{- end }}
 		{{- block "main" . }}{{- end }}
 		<!-- Wrapper -->
 	</div>

@@ -476,10 +476,10 @@
     submitBtn.textContent = 'Processing…';
     errorEl.style.display = 'none';
 
-    // Verify Turnstile token before payment
+    // Before paying: the worker re-checks stock (always) and the Turnstile token (if any)
     const tsEl = document.querySelector('[name="cf-turnstile-response"]');
     const turnstileToken = tsEl?.value || null;
-    if (turnstileToken) {
+    {
       try {
         const tsRes = await fetch(`${workerUrl}/verify-turnstile`, {
           method: 'POST',

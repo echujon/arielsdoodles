@@ -7,6 +7,10 @@
 	<meta name="description" content="{{ . }}">
 	{{ end }}
 	<meta name="author" content="">
+	{{/* Shop pages stay out of search results until enableShop is turned on */}}
+	{{ if or .Params.noindex (and (eq .Section "shop") (not site.Params.enableShop)) }}
+	<meta name="robots" content="noindex">
+	{{ end }}
 	{{ if .Site.Params.favicon }}
 	{{ partial "favicon" }}
 	{{ end }}

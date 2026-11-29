@@ -12,7 +12,7 @@
             <a href="{{ .Permalink }}" class="product-link">
                 {{ if .Params.image }}
                 <div class="product-image-wrapper">
-                    <img src="{{ .Params.image }}" alt="{{ .Title }}" class="product-image" />
+                    <img src="{{ partial "shopImage" .Params.image }}" alt="{{ .Title }}" class="product-image" />
                 </div>
                 {{ end }}
 
@@ -41,7 +41,7 @@
                 data-price-id="{{ .Params.priceId }}"
                 data-name="{{ .Title }}"
                 data-price="{{ mul .Params.price 100 }}"
-                {{ if .Params.image }}data-image="{{ .Params.image }}"{{ end }}
+                {{ if .Params.image }}data-image="{{ partial "shopImage" .Params.image }}"{{ end }}
             >
                 Add to Cart
             </button>

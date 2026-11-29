@@ -5,8 +5,8 @@ backend:
   base_url: https://arielsdoodles-admin.workers.dev
   site_domain: arielsdoodles.com
 
-# Media uploads go into static/images/gallery
-media_folder: static/images/gallery
+# Media uploads go into assets/images/gallery (the shop pages publish web-sized copies)
+media_folder: assets/images/gallery
 public_folder: /images/gallery
 
 collections:
@@ -24,7 +24,7 @@ collections:
       value: item
     fields:
       - { label: Title, name: title, widget: string }
-      - { label: Draft, name: draft, widget: boolean, default: false }
+      - { label: Shop, name: draft, widget: shopStatus, default: true, worker: "https://arielsdoodles-cart.arielsdoodles.workers.dev", hint: "New items start as drafts (not in the shop). Click Add to Shop, then Save, when it is ready to sell." }
       - { label: Date, name: date, widget: datetime }
       - label: Price (USD)
         name: price
@@ -42,14 +42,13 @@ collections:
         field: { label: Image, name: image, widget: image }
       - { label: Stripe Product ID, name: productId, widget: string, required: false, hint: "Filled in automatically a few seconds after saving — leave blank." }
       - { label: Stripe Price ID, name: priceId, widget: string, required: false, hint: "Filled in automatically a few seconds after saving — leave blank." }
-      - label: Initial Stock
-        name: initialStock
+      - label: Stock
+        name: stock
         widget: number
         value_type: int
         min: 0
-        default: 0
         required: false
-        hint: "Used once, when Stripe IDs are first created. Editing this afterward does nothing — use the stock admin endpoint to restock."
+        hint: "How many you have to sell. Can be left empty while the item is a draft, but needed (at least 1) to add it to the shop. Changing it later and saving sets the stock to the new number, for example after restocking. Sales lower the real count on their own, so the shop page may show fewer. Set 0 to mark it sold out."
       - label: Weight (oz)
         name: weightOz
         widget: number

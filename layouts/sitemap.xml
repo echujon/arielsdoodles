@@ -5,7 +5,8 @@
 {{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   {{- range site.Pages }}
-  {{- if and (in (slice "home" "section" "page") .Kind) (not .Params.noindex) (not (in $skipLayouts .Layout)) }}
+  {{- $shopOff := and (eq .Section "shop") (not site.Params.enableShop) }}
+  {{- if and (in (slice "home" "section" "page") .Kind) (not .Params.noindex) (not (in $skipLayouts .Layout)) (not $shopOff) }}
   <url>
     <loc>{{ $siteURL }}{{ .RelPermalink }}</loc>
     {{- if not .Lastmod.IsZero }}

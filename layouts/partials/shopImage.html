@@ -1,0 +1,14 @@
+{{- /* Web address for a shop item picture.
+     Pictures live in assets/images/... (where the admin uploads them) and
+     front matter stores them as "/images/...". Hugo only publishes an assets
+     file when a template asks for it, so look it up here and publish a
+     web-sized copy. Anything else (a static file or a full URL) is used as is. */ -}}
+{{- $url := . -}}
+{{- with resources.Get (strings.TrimPrefix "/" .) -}}
+  {{- if in (slice "png" "jpg" "jpeg" "webp") .MediaType.SubType -}}
+    {{- $url = (.Fit "1600x1600 webp q88").RelPermalink -}}
+  {{- else -}}
+    {{- $url = .RelPermalink -}}
+  {{- end -}}
+{{- end -}}
+{{- return $url -}}

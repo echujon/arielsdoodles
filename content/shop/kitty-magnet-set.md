@@ -7,6 +7,7 @@ image: ''
 images: []
 productId: ''
 priceId: ''
+stock: 5
 weightOz: 93
 dimensions:
   length: 4.5
