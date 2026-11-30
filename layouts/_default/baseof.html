@@ -37,7 +37,8 @@
 		window.CART_WORKER_URL = '{{ .Site.Params.cartWorkerURL }}';
 		window.STRIPE_PUBLISHABLE_KEY = '{{ .Site.Params.stripePublishableKey }}';
 	</script>
-	<script src="/js/cart.js" defer></script>
+	{{/* Build time in the URL: browsers may cache JS for hours, so each deploy gets a fresh cart.js */}}
+	<script src="/js/cart.js?v={{ now.Unix }}" defer></script>
 	{{ end }}
 
 	<!-- Microsoft Clarity -->

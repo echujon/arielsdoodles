@@ -30,9 +30,14 @@
 <body>
   <!-- Pinned so a new Sveltia release can't change the admin without warning -->
   <script src="https://unpkg.com/@sveltia/cms@5.1.0/dist/sveltia-cms.js"></script>
-  <!-- Shop item preview that looks like the real product page -->
-  <script src="/admin/preview.js"></script>
-  <!-- "Add to Shop" button with Stripe setup status for shop items -->
-  <script src="/admin/shop-status.js"></script>
+  <!-- Our admin scripts: the shop item preview that looks like the real
+       product page, and the "Add to Shop" button with its status line.
+       Browsers may cache JS for hours; a fresh URL each load keeps them current.
+       Written in place (not appended) so they run right after Sveltia, in order. -->
+  <script>
+    ['/admin/preview.js', '/admin/shop-status.js'].forEach(function (src) {
+      document.write('<script src="' + src + '?t=' + Date.now() + '"><\/script>');
+    });
+  </script>
 </body>
 </html>
