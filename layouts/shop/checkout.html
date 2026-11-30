@@ -271,7 +271,7 @@
 
   // Load cart from localStorage
   const stored = localStorage.getItem('arielsdoodles_cart');
-  const cart = stored ? JSON.parse(stored) : [];
+  const cart = (stored ? JSON.parse(stored) : []).filter(i => i && i.slug);
 
   // Coming back with the browser's Back button (e.g. after editing on the
   // cart page) can show a saved copy of this page. If the cart changed,
@@ -309,7 +309,7 @@
   document.getElementById('mobileTotalAmount').textContent = subtotalText;
 
   // Create PaymentIntent on worker (Turnstile verified on submit instead)
-  const items = cart.map(i => ({ priceId: i.priceId, quantity: i.quantity }));
+  const items = cart.map(i => ({ slug: i.slug, quantity: i.quantity }));
   let paymentIntentId, clientSecret;
   try {
     const res = await fetch(`${workerUrl}/create-session`, {

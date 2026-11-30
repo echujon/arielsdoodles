@@ -33,7 +33,7 @@
     const price = get('price');
     const dims = get('dimensions');
     const weight = get('weightOz');
-    const canBuy = get('productId') && get('priceId');
+    const canBuy = Number(price) > 0;
 
     return html`
       <div>

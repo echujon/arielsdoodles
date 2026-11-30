@@ -28,7 +28,7 @@
             <p class="product-detail-price">${{ .Params.price }}</p>
             {{ end }}
 
-            {{ if .Params.productId }}
+            {{ if .Params.price }}
             <p id="stockStatus" class="stock-status"></p>
             {{ end }}
 
@@ -47,7 +47,7 @@
             </ul>
             {{ end }}
 
-            {{ if and .Params.productId .Params.priceId }}
+            {{ if .Params.price }}
             <div class="product-detail-actions">
                 <!-- Quantity Selector -->
                 <div class="quantity-selector">
@@ -59,10 +59,9 @@
                 <!-- Add to Cart Button -->
                 <button
                     class="add-to-cart-btn"
-                    data-product-id="{{ .Params.productId }}"
-                    data-price-id="{{ .Params.priceId }}"
+                    data-slug="{{ .File.ContentBaseName }}"
                     data-name="{{ .Title }}"
-                    data-price="{{ mul .Params.price 100 }}"
+                    data-price="{{ math.Round (mul .Params.price 100) }}"
                     {{ if .Params.image }}data-image="{{ partial "shopImage" .Params.image }}"{{ end }}
                 >
                     Add to Cart
@@ -80,16 +79,16 @@
 <script>
 // Fetch stock status
 (async function() {
-    const productId = '{{ .Params.productId }}';
+    const slug = '{{ .File.ContentBaseName }}';
     const workerUrl = '{{ .Site.Params.cartWorkerURL }}';
     const statusEl = document.getElementById('stockStatus');
     const addToCartBtn = document.querySelector('.add-to-cart-btn');
     const qtyInput = document.querySelector('.qty-input');
     const qtyIncrease = document.querySelector('.qty-increase');
-    if (!productId || !statusEl) return;
+    if (!slug || !statusEl) return;
 
     try {
-        const res = await fetch(`${workerUrl}/stock?productId=${productId}`);
+        const res = await fetch(`${workerUrl}/stock?slug=${encodeURIComponent(slug)}`);
         if (!res.ok) return;
         const data = await res.json();
 
@@ -161,8 +160,7 @@
 
     // Handle Add to Cart
     addToCartBtn.addEventListener('click', async function() {
-        const productId = this.dataset.productId;
-        const priceId = this.dataset.priceId;
+        const slug = this.dataset.slug;
         const name = this.dataset.name;
         const price = parseInt(this.dataset.price);
         const image = this.dataset.image || null;
@@ -170,7 +168,7 @@
 
         if (window.shoppingCart) {
             const maxStock = parseInt(qtyInput?.dataset.maxStock) || null;
-            await window.shoppingCart.addItem(productId, priceId, name, price, quantity, image, maxStock);
+            await window.shoppingCart.addItem(slug, name, price, quantity, image, maxStock);
 
             // Visual feedback
             addToCartBtn.textContent = 'Added!';

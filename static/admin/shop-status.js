@@ -32,7 +32,7 @@
 
   const ShopStatusControl = createClass({
     getInitialState() {
-      return { note: null, line: null, live: false, toggledAt: 0 };
+      return { note: null, line: null, live: false, liveAt: 0, toggledAt: 0 };
     },
     componentDidMount() {
       this.check();
@@ -48,7 +48,7 @@
     data() {
       const entry = this.props.entry;
       const get = (k) => (entry && typeof entry.getIn === 'function' ? plain(entry.getIn(['data', k])) : undefined);
-      return { title: get('title'), price: get('price'), stock: get('stock'), priceId: get('priceId') };
+      return { title: get('title'), price: get('price'), stock: get('stock') };
     },
     worker() {
       const f = this.props.field;
@@ -59,7 +59,9 @@
       return this.props.value === false;
     },
     async check() {
-      if (!this.inShop() || this.state.live || this.busy) return;
+      if (!this.inShop() || this.busy) return;
+      // Once it's in the shop, check again only after the next save.
+      if (this.state.live && this.state.liveAt > savedAt) return;
       const slug = currentSlug();
       if (!slug || this.state.toggledAt > savedAt) {
         return this.setState({ line: { kind: 'wait', text: 'Click Save to add it to the shop.' } });
@@ -70,17 +72,22 @@
         const st = res.ok ? await res.json() : { state: 'unknown' };
         // A status from before this session's last save doesn't count.
         const fresh = Boolean(st.updatedAt) && (!savedAt || st.updatedAt > savedAt - 10000);
-        const priceId = (fresh && st.priceId) || this.data().priceId;
+        const changes = (fresh && Array.isArray(st.changes) && st.changes) || [];
+        const isNew = changes.includes('added to Stripe');
+        const updated = changes.filter((c) => c !== 'added to Stripe');
 
         if (fresh && st.state === 'error') {
           return this.setState({ line: { kind: 'error', text: `Can't add it to the shop yet. ${st.message}` } });
         }
-        if (priceId && (await this.pageHas(slug, priceId))) {
-          const reload = savedAt ? ' Reload this page before changing the item again, so it has the new Stripe IDs.' : '';
-          return this.setState({ live: true, line: { kind: 'ok', text: `In the shop.${reload}`, slug } });
-        }
         if (fresh && st.state === 'ready') {
-          return this.setState({ line: { kind: 'wait', text: 'Set up in Stripe. Waiting for the site to update (usually 1–2 minutes)…' } });
+          const cents = st.unitAmountCents || Math.round(Number(this.data().price) * 100);
+          if (await this.pageHas(slug, cents)) {
+            const what = savedAt && updated.length ? ` Updated: ${updated.join(', ')}.` : '';
+            const left = Number.isInteger(st.liveStock) ? ` ${st.liveStock} left.` : '';
+            return this.setState({ live: true, liveAt: Date.now(), line: { kind: 'ok', text: `In the shop.${what}${left}`, slug } });
+          }
+          const done = isNew ? 'Set up in Stripe.' : updated.length ? `Updated in Stripe (${updated.join(', ')}).` : 'Stripe is up to date.';
+          return this.setState({ line: { kind: 'wait', text: `${done} Waiting for the site to update (usually 1–2 minutes)…` } });
         }
         if (!savedAt) {
           // Opened an item that isn't fully set up, and nothing saved yet.
@@ -89,7 +96,7 @@
         const waited = Date.now() - savedAt;
         const text = isLocal && waited > LOCAL_HINT_AFTER_MS
           ? 'Still waiting. In the local admin, the change has to be pushed to GitHub before it can be set up in Stripe.'
-          : 'Setting up in Stripe…';
+          : this.state.liveAt || Number.isInteger(st.liveStock) ? 'Updating Stripe…' : 'Setting up in Stripe…';
         this.setState({ line: { kind: 'wait', text } });
       } catch (e) {
         this.setState({ line: { kind: 'error', text: 'Couldn’t check the shop status. Reload to try again.' } });
@@ -97,10 +104,13 @@
         this.busy = false;
       }
     },
-    async pageHas(slug, priceId) {
+    // True once the live product page shows the item's Add to Cart button at this price.
+    async pageHas(slug, cents) {
       try {
         const res = await fetch(`/shop/${encodeURIComponent(slug)}/`, { cache: 'no-store' });
-        return res.ok && (await res.text()).includes(priceId);
+        if (!res.ok) return false;
+        const page = await res.text();
+        return page.includes(`data-slug="${slug}"`) && page.includes(`data-price="${cents}"`);
       } catch (e) {
         return false;
       }

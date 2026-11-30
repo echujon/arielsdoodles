@@ -44,7 +44,12 @@ class ShoppingCart {
   loadCart() {
     try {
       const stored = localStorage.getItem(this.storageKey);
-      this.cart = stored ? JSON.parse(stored) : [];
+      const items = stored ? JSON.parse(stored) : [];
+      // Carts saved before items were identified by page name can't be checked out.
+      this.cart = Array.isArray(items) ? items.filter(item => item && item.slug) : [];
+      if (stored && this.cart.length !== items.length) {
+        localStorage.setItem(this.storageKey, JSON.stringify(this.cart));
+      }
     } catch (error) {
       console.error('Error loading cart:', error);
       this.cart = [];
@@ -65,21 +70,21 @@ class ShoppingCart {
 
   /**
    * Add item to cart
-   * @param {string} productId - Product ID from Stripe
-   * @param {string} priceId - Price ID from Stripe
+   * @param {string} slug - The item's page name, e.g. "kitty-magnet-set". The
+   *   cart Worker looks up its Stripe price from this at checkout.
    * @param {string} name - Product name
    * @param {number} price - Price in cents
    * @param {number} quantity - Quantity to add
    * @param {string} image - Product image URL
    */
-  async addItem(productId, priceId, name, price, quantity = 1, image = null, maxStock = null) {
-    const existingIndex = this.cart.findIndex(item => item.priceId === priceId);
+  async addItem(slug, name, price, quantity = 1, image = null, maxStock = null) {
+    const existingIndex = this.cart.findIndex(item => item.slug === slug);
     const currentQty = existingIndex !== -1 ? this.cart[existingIndex].quantity : 0;
 
     // Fetch stock limit if not provided
-    if (maxStock === null && productId) {
+    if (maxStock === null && slug) {
       try {
-        const res = await fetch(`${this.workerUrl}/stock?productId=${productId}`);
+        const res = await fetch(`${this.workerUrl}/stock?slug=${encodeURIComponent(slug)}`);
         if (res.ok) {
           const data = await res.json();
           if (!data.available) {
@@ -106,8 +111,7 @@ class ShoppingCart {
       if (maxStock != null) this.cart[existingIndex].maxStock = maxStock;
     } else {
       this.cart.push({
-        productId,
-        priceId,
+        slug,
         name,
         price,
         quantity,
@@ -125,8 +129,8 @@ class ShoppingCart {
   /**
    * Update item quantity
    */
-  updateItem(priceId, quantity) {
-    const index = this.cart.findIndex(item => item.priceId === priceId);
+  updateItem(slug, quantity) {
+    const index = this.cart.findIndex(item => item.slug === slug);
 
     if (index === -1) {
       console.error('Item not found in cart');
@@ -151,8 +155,8 @@ class ShoppingCart {
   /**
    * Remove item from cart
    */
-  removeItem(priceId) {
-    const index = this.cart.findIndex(item => item.priceId === priceId);
+  removeItem(slug) {
+    const index = this.cart.findIndex(item => item.slug === slug);
 
     if (index === -1) {
       console.error('Item not found in cart');
@@ -277,7 +281,7 @@ class ShoppingCart {
       }
 
       const address = value.address;
-      const items = this.cart.map(item => ({ priceId: item.priceId, quantity: item.quantity }));
+      const items = this.cart.map(item => ({ slug: item.slug, quantity: item.quantity }));
 
       const response = await fetch(`${this.workerUrl}/shipping-quote`, {
         method: 'POST',
@@ -390,15 +394,15 @@ class ShoppingCart {
     }
 
     container.innerHTML = this.cart.map(item => `
-      <div class="cart-item" data-price-id="${escapeHtml(item.priceId)}">
+      <div class="cart-item" data-slug="${escapeHtml(item.slug)}">
         ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" class="cart-item-image">` : ''}
         <div class="cart-item-details">
           <h4>${escapeHtml(item.name)}</h4>
           <p class="cart-item-price">${this.formatPrice(item.price)}</p>
           <div class="cart-item-quantity">
-            <button class="qty-decrease" data-price-id="${escapeHtml(item.priceId)}" aria-label="Decrease quantity">−</button>
-            <input type="number" value="${escapeHtml(item.quantity)}" min="0" class="qty-input" data-price-id="${escapeHtml(item.priceId)}" aria-label="Quantity">
-            <button class="qty-increase" data-price-id="${escapeHtml(item.priceId)}" aria-label="Increase quantity">+</button>
+            <button class="qty-decrease" data-slug="${escapeHtml(item.slug)}" aria-label="Decrease quantity">−</button>
+            <input type="number" value="${escapeHtml(item.quantity)}" min="0" class="qty-input" data-slug="${escapeHtml(item.slug)}" aria-label="Quantity">
+            <button class="qty-increase" data-slug="${escapeHtml(item.slug)}" aria-label="Increase quantity">+</button>
           </div>
         </div>
       </div>
@@ -415,14 +419,14 @@ class ShoppingCart {
     // Quantity decrease
     container.querySelectorAll('.qty-decrease').forEach(btn => {
       btn.addEventListener('click', (e) => {
-        const priceId = e.target.closest('button').dataset.priceId;
-        const item = this.cart.find(i => i.priceId === priceId);
+        const slug = e.target.closest('button').dataset.slug;
+        const item = this.cart.find(i => i.slug === slug);
         if (item && item.quantity === 1) {
-          this.removeItem(priceId);
+          this.removeItem(slug);
           return;
         }
         if (item && item.quantity > 1) {
-          this.updateItem(priceId, item.quantity - 1);
+          this.updateItem(slug, item.quantity - 1);
         }
       });
     });
@@ -430,10 +434,10 @@ class ShoppingCart {
     // Quantity increase
     container.querySelectorAll('.qty-increase').forEach(btn => {
       btn.addEventListener('click', (e) => {
-        const priceId = e.target.dataset.priceId;
-        const item = this.cart.find(i => i.priceId === priceId);
+        const slug = e.target.dataset.slug;
+        const item = this.cart.find(i => i.slug === slug);
         if (item) {
-          this.updateItem(priceId, item.quantity + 1);
+          this.updateItem(slug, item.quantity + 1);
         }
       });
     });
@@ -441,12 +445,12 @@ class ShoppingCart {
     // Quantity input change
     container.querySelectorAll('.qty-input').forEach(input => {
       input.addEventListener('change', (e) => {
-        const priceId = e.target.dataset.priceId;
+        const slug = e.target.dataset.slug;
         const quantity = parseInt(e.target.value);
         if (!quantity || quantity <= 0) {
-          this.removeItem(priceId);
+          this.removeItem(slug);
         } else {
-          this.updateItem(priceId, quantity);
+          this.updateItem(slug, quantity);
         }
       });
     });
@@ -454,8 +458,8 @@ class ShoppingCart {
     // Remove button
     container.querySelectorAll('.cart-item-remove').forEach(btn => {
       btn.addEventListener('click', (e) => {
-        const priceId = e.target.closest('button').dataset.priceId;
-        this.removeItem(priceId);
+        const slug = e.target.closest('button').dataset.slug;
+        this.removeItem(slug);
       });
     });
   }

@@ -39,15 +39,17 @@ collections:
         min: 0
         max: 10
         field: { label: Image, name: image, widget: image }
-      - { label: Stripe Product ID, name: productId, widget: string, required: false, hint: "Filled in automatically a few seconds after saving — leave blank." }
-      - { label: Stripe Price ID, name: priceId, widget: string, required: false, hint: "Filled in automatically a few seconds after saving — leave blank." }
+      # Stripe IDs now live in the cart Worker. Kept hidden so items set up
+      # before that keep their IDs and the Worker can adopt them.
+      - { label: Stripe Product ID, name: productId, widget: hidden, required: false }
+      - { label: Stripe Price ID, name: priceId, widget: hidden, required: false }
       - label: Stock
         name: stock
         widget: number
         value_type: int
         min: 0
         required: false
-        hint: "How many you have to sell. Can be left empty while the item is a draft, but needed (at least 1) to add it to the shop. Changing it later and saving sets the stock to the new number, for example after restocking. Sales lower the real count on their own, so the shop page may show fewer. Set 0 to mark it sold out."
+        hint: "How many you have to sell. Can be left empty while the item is a draft, but needed (at least 1) to add it to the shop. Changing the number and saving sets the live count to it, for example after restocking. Sales lower the live count on their own; the Shop status above shows how many are left. Set 0 to mark it sold out."
       - label: Weight (oz)
         name: weightOz
         widget: number

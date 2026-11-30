@@ -27,28 +27,23 @@
                     <p class="product-price">${{ .Params.price }}</p>
                     {{ end }}
 
-                    {{ if .Params.productId }}
-                    <p class="stock-status" data-product-id="{{ .Params.productId }}"></p>
+                    {{ if .Params.price }}
+                    <p class="stock-status" data-slug="{{ .File.ContentBaseName }}"></p>
                     {{ end }}
                 </div>
             </a>
 
-            <!-- Add to Cart Button -->
-            {{ if and .Params.productId .Params.priceId }}
+            <!-- Add to Cart Button. The cart Worker looks up the Stripe price by
+                 the item's file name (slug), so the page doesn't need Stripe IDs. -->
+            {{ if .Params.price }}
             <button
                 class="add-to-cart-btn"
-                data-product-id="{{ .Params.productId }}"
-                data-price-id="{{ .Params.priceId }}"
+                data-slug="{{ .File.ContentBaseName }}"
                 data-name="{{ .Title }}"
-                data-price="{{ mul .Params.price 100 }}"
+                data-price="{{ math.Round (mul .Params.price 100) }}"
                 {{ if .Params.image }}data-image="{{ partial "shopImage" .Params.image }}"{{ end }}
             >
                 Add to Cart
-            </button>
-            {{ else }}
-            <!-- Fallback to old Buy Now if Stripe IDs not configured -->
-            <button class="checkout-button-legacy" data-title="{{ .Title }}" data-price="{{ .Params.price }}">
-                Buy Now (Legacy)
             </button>
             {{ end }}
         </div>
@@ -172,8 +167,7 @@
     margin: 0;
 }
 
-.add-to-cart-btn,
-.checkout-button-legacy {
+.add-to-cart-btn {
     width: 100%;
     background-color: #2c5f2d;
     color: white;
@@ -186,22 +180,12 @@
     border-radius: 0;
 }
 
-.add-to-cart-btn:hover,
-.checkout-button-legacy:hover {
+.add-to-cart-btn:hover {
     background-color: #1e4620;
 }
 
-.add-to-cart-btn:active,
-.checkout-button-legacy:active {
+.add-to-cart-btn:active {
     transform: scale(0.98);
-}
-
-.checkout-button-legacy {
-    background-color: #888;
-}
-
-.checkout-button-legacy:hover {
-    background-color: #666;
 }
 
 /* Visual feedback when adding to cart */
@@ -238,12 +222,12 @@
     // Fetch stock for all products
     (async function() {
         const workerUrl = '{{ .Site.Params.cartWorkerURL }}';
-        const stockEls = document.querySelectorAll('.stock-status[data-product-id]');
+        const stockEls = document.querySelectorAll('.stock-status[data-slug]');
         await Promise.all([...stockEls].map(async (el) => {
-            const productId = el.dataset.productId;
+            const slug = el.dataset.slug;
             const btn = el.closest('.product-item')?.querySelector('.add-to-cart-btn');
             try {
-                const res = await fetch(`${workerUrl}/stock?productId=${productId}`);
+                const res = await fetch(`${workerUrl}/stock?slug=${encodeURIComponent(slug)}`);
                 if (!res.ok) return;
                 const data = await res.json();
                 if (!data.available || data.quantity === 0) {
@@ -273,15 +257,14 @@
             e.preventDefault();
             e.stopPropagation();
 
-            const productId = this.dataset.productId;
-            const priceId = this.dataset.priceId;
+            const slug = this.dataset.slug;
             const name = this.dataset.name;
             const price = parseInt(this.dataset.price);
             const image = this.dataset.image || null;
 
             if (window.shoppingCart) {
                 const maxStock = parseInt(this.dataset.maxStock) || null;
-                await window.shoppingCart.addItem(productId, priceId, name, price, 1, image, maxStock);
+                await window.shoppingCart.addItem(slug, name, price, 1, image, maxStock);
 
                 // Visual feedback
                 this.textContent = 'Added!';
@@ -296,34 +279,5 @@
             }
         });
     });
-
-    // Legacy Buy Now (for products without Stripe IDs)
-    if (document.querySelectorAll('.checkout-button-legacy').length > 0) {
-        const stripe = Stripe('pk_test_51NYiz2GWnDaMybgFD1k2fJbIF0VCuqn7VZoaVRCmbHEqnwgW0ZtFvpxNecZLJhhDnkQkYQ4erWZGd589Df7jx3Cw00oANyO28m');
-
-        document.querySelectorAll('.checkout-button-legacy').forEach(button => {
-            button.addEventListener('click', async function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-
-                const title = this.dataset.title;
-                const price = parseFloat(this.dataset.price);
-
-                try {
-                    const response = await fetch('/.netlify/functions/create-checkout-session', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ title, price })
-                    });
-
-                    const { id } = await response.json();
-                    await stripe.redirectToCheckout({ sessionId: id });
-                } catch (error) {
-                    console.error('Checkout error:', error);
-                    alert('Failed to initiate checkout');
-                }
-            });
-        });
-    }
 </script>
 {{end}}
