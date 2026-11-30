@@ -37,7 +37,7 @@
 
     return html`
       <div>
-        ${get('draft') ? html`<p class="preview-note">Draft: this item is hidden on the site until Draft is turned off.</p>` : null}
+        ${get('draft') ? html`<p class="preview-note">Draft: not in the shop yet. Click Add to Shop, then Save, when it’s ready to sell.</p>` : null}
         <section><div class="inner"><h1 class="titlebar doodles-font">${title}</h1></div></section>
         <div class="product-detail">
           <div class="product-detail-inner">
