@@ -1,6 +1,6 @@
 ---
 title: Kitty Magnet Set
-draft: false
+draft: true
 date: 2026-09-17T08:47:00
 price: 30
 image: ''
