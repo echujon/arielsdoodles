@@ -2,7 +2,7 @@ backend:
   name: github
   repo: echujon/arielsdoodles
   branch: main
-  base_url: https://arielsdoodles-admin.workers.dev
+  base_url: https://sveltia-cms-auth.arielsdoodles.workers.dev
   site_domain: arielsdoodles.com
 
 # Media uploads go into assets/images/gallery (the shop pages publish web-sized copies)
