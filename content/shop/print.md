@@ -7,7 +7,7 @@ image: /images/gallery/fulls/cats/calendar/2024/November.png
 images: []
 productId: prod_TRFlJyWV19jksX
 priceId: price_1SUNG0GWnDaMybgFTJpEQ3on
-stock: 5
+stock: 6
 weightOz: 3
 dimensions:
   length: 12
