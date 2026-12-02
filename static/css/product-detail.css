@@ -94,30 +94,42 @@
 .quantity-selector {
     display: flex;
     align-items: center;
-    border: 1px solid #ddd;
-    border-radius: 4px;
+    border: 2px solid #383232;
+    border-radius: 2em;
     overflow: hidden;
 }
 
+/* Plain − and + in the Ariel's Doodles font, no button box around them */
 .qty-decrease,
 .qty-increase {
-    background-color: #f0f0f0;
+    background: transparent;
     border: none;
-    padding: 0.75rem 1rem;
-    font-size: 1.25rem;
-    cursor: pointer;
-    transition: background-color 0.2s;
+    box-shadow: none !important;
+    font-family: 'providence_sansregular', sans-serif;
+    font-weight: bold;
+    font-size: 1.6rem;
+    color: #000000d1 !important;
+    text-transform: none;
+    letter-spacing: 0;
+    height: auto;
+    line-height: 1;
+    border-radius: 0;
+    padding: 0.5rem 0.9rem;
     min-width: 40px;
+    cursor: pointer;
+    transition: opacity 0.2s;
 }
 
 .qty-decrease:hover,
 .qty-increase:hover {
-    background-color: #e0e0e0;
+    background: transparent;
+    opacity: 0.6;
 }
 
-.qty-decrease:active,
-.qty-increase:active {
-    background-color: #d0d0d0;
+.qty-decrease:disabled,
+.qty-increase:disabled {
+    opacity: 0.3;
+    cursor: default;
 }
 
 .qty-input {
@@ -125,7 +137,10 @@
     text-align: center;
     width: 60px;
     padding: 0.75rem 0.5rem;
-    font-size: 1rem;
+    font-family: 'providence_sansregular', sans-serif;
+    font-size: 1.25rem;
+    color: #000000d1;
+    background: transparent;
     -moz-appearance: textfield;
     appearance: textfield;
 }

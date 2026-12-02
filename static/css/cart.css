@@ -140,11 +140,12 @@
 
 /* Cart Item */
 .cart-item {
+  position: relative;
   display: grid;
   grid-template-columns: 60px 1fr;
   gap: 0.75rem;
   align-items: start;
-  padding: 1rem;
+  padding: 1rem 2.5rem 1rem 1rem; /* room on the right for the trash can */
   background: #f9f9f9;
   border-radius: 8px;
 }
@@ -180,42 +181,53 @@
   align-items: center;
   gap: 0.25rem;
   background: white;
-  border-radius: 4px;
+  border-radius: 999px;
   padding: 0.15rem;
   margin-top: 0.25rem;
   border: 1px solid #e0e0e0;
   align-self: flex-start;
 }
 
+/* Plain − and + in the Ariel's Doodles font, no button box around them */
 .qty-decrease,
 .qty-increase {
-  background: #f0f0f0;
+  background: transparent;
   border: none;
+  box-shadow: none !important;
+  font-family: 'providence_sansregular', sans-serif;
+  font-weight: bold;
+  font-size: 1.1rem;
+  color: #000000d1 !important;
+  text-transform: none;
+  letter-spacing: 0;
   width: 22px;
   height: 22px;
   min-width: 22px;
-  border-radius: 50%;
+  line-height: 1;
+  border-radius: 0;
   cursor: pointer;
-  font-size: 0.75rem;
   display: flex;
   padding: 0;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s;
+  transition: opacity 0.2s;
 }
 
 .qty-decrease:hover,
 .qty-increase:hover {
-  background: #e0e0e0;
+  background: transparent;
+  opacity: 0.6;
 }
 
 .qty-input {
   width: 24px;
   text-align: center;
-  border: 1px solid #ddd;
-  border-radius: 3px;
+  border: none;
+  background: transparent;
   padding: 0.1rem 0;
-  font-size: 0.75rem;
+  font-family: 'providence_sansregular', sans-serif;
+  font-size: 0.95rem;
+  color: #000000d1;
   -moz-appearance: textfield;
   appearance: textfield;
 }
@@ -233,26 +245,32 @@
   padding-right: 2rem;
 }
 
+/* Small trash can in the top-right corner of each cart item */
 .cart-item-remove {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
   background: none;
   border: none;
-  color: #999;
+  box-shadow: none !important;
+  color: #999 !important;
   cursor: pointer;
   padding: 0;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  min-width: 0;
+  line-height: 1;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  font-size: 1rem;
-  transition: color 0.2s;
-  line-height: 1;
-  margin-top: 0.1rem;
+  transition: color 0.2s, background-color 0.2s;
 }
 
-.cart-item-remove:hover {
-  color: #ff6b6b;
+.cart-item-remove:hover,
+.cart-item-remove:focus-visible {
+  color: #d32f2f !important;
+  background: #fdecea;
 }
 
 /* Cart Footer */
@@ -557,7 +575,7 @@
   .cart-item {
     grid-template-columns: 50px 1fr auto auto;
     gap: 0.5rem;
-    padding: 0.75rem;
+    padding: 0.75rem 2.5rem 0.75rem 0.75rem;
   }
 
   .cart-item-image {
@@ -577,11 +595,11 @@
   .qty-increase {
     width: 22px;
     height: 22px;
-    font-size: 0.9rem;
+    font-size: 1.1rem;
   }
 
   .qty-input {
     width: 35px;
-    font-size: 0.8rem;
+    font-size: 0.95rem;
   }
 }

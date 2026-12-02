@@ -5,9 +5,9 @@ backend:
   base_url: https://sveltia-cms-auth.arielsdoodles.workers.dev
   site_domain: localhost
 
-# Media uploads go into assets/images/gallery (the shop pages publish web-sized copies)
-media_folder: assets/images/gallery
-public_folder: /images/gallery
+# The image picker shows everything in assets/images; new uploads land in assets/images (the shop pages publish web-sized copies)
+media_folder: assets/images
+public_folder: /images
 
 collections:
   - name: shop
