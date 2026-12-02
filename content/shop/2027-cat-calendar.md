@@ -16,4 +16,4 @@ layout: item
 id: 2027-Calendar
 ---
 
-A cute 2027 Cat Calendar with 12 beautiful Cats.
+A cute 2027 12 x 12"  Cat Calendar with 12 beautiful Cats.
