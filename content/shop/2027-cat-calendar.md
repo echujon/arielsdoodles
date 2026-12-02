@@ -1,0 +1,19 @@
+---
+title: 2027 Cat Calendar
+draft: false
+date: 2026-12-01T20:12:00
+price: 40
+image: /images/2027_Front_Cover.png
+images:
+  - /images/Back_Cover_2027.png
+stock: 10
+weightOz: 15.13
+dimensions:
+  length: 12
+  width: 12
+  height: 0.25
+layout: item
+id: ''
+---
+
+A cute 2027 Cat Calendar with 12 beautiful Cats.
