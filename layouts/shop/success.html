@@ -78,6 +78,13 @@ localStorage.removeItem('arielsdoodles_cart');
         </div>`;
       }
 
+      if (data.tax_cents > 0) {
+        html += `<div style="display:flex; justify-content:space-between; margin-bottom:0.4rem; color:#555;">
+          <span>Utah sales tax</span>
+          <span>$${(data.tax_cents / 100).toFixed(2)}</span>
+        </div>`;
+      }
+
       html += `<div style="display:flex; justify-content:space-between; font-weight:700; font-size:1.1rem; border-top:1px solid #e0e0e0; padding-top:0.5rem; margin-top:0.25rem;">
         <span>Total</span>
         <span>$${(data.amount_total / 100).toFixed(2)}</span>
