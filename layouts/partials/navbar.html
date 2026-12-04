@@ -157,12 +157,14 @@
         // Desktop: shrink the navbar once the page is scrolled
         navbar.classList.toggle("nav-compact", y > 10);
 
-        // Phones: hide when scrolling down, show again when scrolling up.
-        // Never hide while the hamburger menu is open, or while the cart
-        // has something in it (so the cart is always one tap away).
+        // Phones (and the checkout page on any screen): hide when scrolling
+        // down, show again when scrolling up. Never hide while the hamburger
+        // menu is open, or (outside checkout) while the cart has something in
+        // it, so the cart is always one tap away.
         const menuOpen = navMenu && navMenu.classList.contains("active");
+        const onCheckout = navbar.classList.contains("navbar-minimal");
         const delta = y - lastScrollY;
-        if (menuOpen || cartHasItems() || y <= navbar.offsetHeight) {
+        if (menuOpen || (!onCheckout && cartHasItems()) || y <= navbar.offsetHeight) {
             navbar.classList.remove("nav-hidden");
         } else if (delta > 5) {
             navbar.classList.add("nav-hidden");

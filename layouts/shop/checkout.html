@@ -37,6 +37,151 @@
     background: #f0f9f0;
   }
 
+  /* Jumping to a field (Pay Now with something missing) leaves room for the
+     fixed navbar, so the field isn't hidden behind it. */
+  html {
+    scroll-padding-top: 10rem;
+  }
+
+  @media (max-width: 850px) {
+    html {
+      scroll-padding-top: 7rem;
+    }
+  }
+
+  /* Required field left empty: bold red border (Stripe's fields get the
+     same look through its appearance settings below). */
+  #customerEmail.field-invalid {
+    border: 2px solid #d32f2f !important;
+    box-shadow: 0 0 0 1px #d32f2f;
+  }
+
+  /* Message under a field, matching Stripe's own field messages */
+  .field-error {
+    margin-top: 0.3rem;
+    color: #df1b41;
+    font-size: 0.85rem;
+  }
+
+  /* Two columns on wider screens: buyer's details on the left, order
+     summary (items, shipping, tax, total) on the right. Phones get one
+     column with the summary first, as before. */
+  .checkout-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .checkout-main {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .checkout-summary {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 9.5rem; /* stays clear of the fixed navbar while scrolling */
+    transition: top 0.25s ease;
+  }
+
+  /* The navbar slides away when scrolling down; move up into its space */
+  body:has(#navbar.nav-hidden) .checkout-summary {
+    top: 1.5rem;
+  }
+
+  /* Shipping row: "Shipping (i)" label; the (i) shows the delivery estimate */
+  .ship-price {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    position: relative;
+  }
+
+  .ship-info {
+    all: unset;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.15rem;
+    height: 1.15rem;
+    border: 1.5px solid #4a7a4a;
+    border-radius: 50%;
+    color: #4a7a4a;
+    font: italic 700 0.72rem/1 Georgia, serif;
+    cursor: pointer;
+  }
+
+  .ship-info:focus-visible {
+    outline: 2px solid #2a6e2a;
+    outline-offset: 2px;
+  }
+
+  .ship-info-pop {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: calc(100% + 0.4rem);
+    z-index: 5;
+    width: max-content;
+    max-width: 15rem;
+    padding: 0.5rem 0.7rem;
+    background: #333;
+    color: #fff;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-style: normal;
+    line-height: 1.35;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .ship-price:hover .ship-info-pop,
+  .ship-price:focus-within .ship-info-pop,
+  .ship-price.open .ship-info-pop {
+    display: block;
+  }
+
+  /* The theme's #wrapper uses overflow-x: hidden, which stops "sticky" from
+     working. "clip" hides sideways overflow the same way without breaking it.
+     This style block is only on the checkout page. */
+  #wrapper {
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  .checkout-summary-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .checkout-summary-head h3 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+
+  @media (max-width: 850px) {
+    .checkout-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .checkout-main,
+    .checkout-summary {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    .checkout-summary {
+      position: static;
+    }
+  }
+
   /* Phones only: total with an expandable item list above Pay Now */
   .checkout-mobile-total {
     display: none;
@@ -155,15 +300,20 @@
   }
 </style>
 <section class="wrapper style1">
-  <div class="inner" style="width: 100%; max-width: 520px; margin: 0 auto; padding: 2rem 1rem; box-sizing: border-box;">
+  <div class="inner" style="width: 100%; max-width: 1040px; margin: 0 auto; padding: 2rem 1rem; box-sizing: border-box;">
     <div class="checkout-header">
       <h2>Checkout</h2>
+    </div>
+
+    <div class="checkout-layout">
+    <!-- Right column (top on phones): what's being bought and what it costs -->
+    <aside class="checkout-summary">
+    <div class="checkout-summary-head">
+      <h3>Order summary</h3>
       <a class="checkout-edit" href="/shop/cart/">
         <i class="fas fa-pen" aria-hidden="true"></i> Edit
       </a>
     </div>
-
-    <!-- Order summary -->
     <div style="background:#f9f9f9; border-radius:8px; padding:1rem 1.25rem; margin-bottom:1.5rem;">
       <div id="checkoutItems" style="margin-bottom:0.75rem;"></div>
       <div style="display:flex; justify-content:space-between; font-weight:700; font-size:1.1rem; border-top:1px solid #e0e0e0; padding-top:0.75rem;">
@@ -171,11 +321,11 @@
         <span id="checkoutSubtotal" style="color:#2a9d2a;">$0.00</span>
       </div>
       <div style="display:flex; justify-content:space-between; font-size:0.95rem; margin-top:0.25rem; color:#555;">
-        <span>Shipping</span>
+        <span id="checkoutShippingLabel">Shipping</span>
         <span id="checkoutShippingDisplay" style="color:#999; font-style:italic;">Enter shipping address</span>
       </div>
       <div id="checkoutTaxRow" style="display:none; justify-content:space-between; font-size:0.95rem; margin-top:0.25rem; color:#555;">
-        <span id="checkoutTaxLabel">Utah sales tax</span>
+        <span>Sales tax</span>
         <span id="checkoutTax">$0.00</span>
       </div>
       <div id="checkoutTotalRow" style="display:none; justify-content:space-between; font-weight:700; font-size:1.1rem; border-top:1px solid #e0e0e0; margin-top:0.5rem; padding-top:0.5rem;">
@@ -183,14 +333,17 @@
         <span id="checkoutTotal" style="color:#2a9d2a;">$0.00</span>
       </div>
     </div>
+    </aside>
 
+    <!-- Left column: the buyer's email, delivery address and payment -->
+    <div class="checkout-main">
     <div id="checkoutError" style="display:none; background:#fff5f5; border:1px solid #ffcdd2; color:#c62828; border-radius:6px; padding:0.75rem 1rem; margin-bottom:1rem; font-size:0.875rem;"></div>
 
     <div id="checkoutLoading" style="text-align:center; color:#999; padding:3rem 0;">
       Loading checkout…
     </div>
 
-    <form id="checkoutForm" style="display:none;">
+    <form id="checkoutForm" style="display:none;" novalidate>
       <div class="cf-turnstile" data-sitekey="0x4AAAAAADVHok-lfbF1L9hQ" data-size="flexible"></div>
 
       <div style="margin-bottom:1.25rem;">
@@ -201,7 +354,9 @@
           placeholder="you@example.com"
           required
           style="width:100%; padding:0.75rem; border:1px solid #d0d0d0; border-radius:6px; font-size:0.95rem; box-sizing:border-box;"
+          aria-describedby="customerEmailError"
         />
+        <div id="customerEmailError" class="field-error" role="alert" hidden></div>
       </div>
 
       <div style="margin-bottom:1.25rem;">
@@ -228,8 +383,8 @@
         <div class="mt-body">
           <div id="mobileTotalItems"></div>
           <div class="mt-row mt-sep"><span>Subtotal</span><span id="mobileSubtotal">$0.00</span></div>
-          <div class="mt-row"><span>Shipping</span><span id="mobileShipping" class="mt-muted">Enter shipping address</span></div>
-          <div class="mt-row" id="mobileTaxRow" style="display:none;"><span id="mobileTaxLabel">Utah sales tax</span><span id="mobileTax">$0.00</span></div>
+          <div class="mt-row"><span id="mobileShippingLabel">Shipping</span><span id="mobileShipping" class="mt-muted">Enter shipping address</span></div>
+          <div class="mt-row" id="mobileTaxRow" style="display:none;"><span>Sales tax</span><span id="mobileTax">$0.00</span></div>
         </div>
       </details>
 
@@ -238,6 +393,8 @@
       </button>
       <p style="text-align:center; color:#999; font-size:0.8rem; margin-top:0.75rem;">Powered by Stripe · Secure checkout</p>
     </form>
+    </div>
+    </div>
   </div>
 </section>
 
@@ -259,6 +416,43 @@
   const errorEl = document.getElementById('checkoutError');
   const submitBtn = document.getElementById('submitBtn');
   const shippingStatus = document.getElementById('shippingStatus');
+
+  // Scroll a field into view below the navbar (see scroll-padding-top above).
+  // Runs after Stripe's own focus jump so ours wins.
+  function goTo(el) {
+    if (!el) return;
+    setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  }
+
+  // The red border on the email box goes away once something valid is typed
+  // Email check, shown under the email box like Stripe's field messages.
+  // Returns true when the email is fine.
+  function checkEmail({ show = true } = {}) {
+    const el = document.getElementById('customerEmail');
+    const msgEl = document.getElementById('customerEmailError');
+    el.value = el.value.trim();
+    const message = !el.value
+      ? 'Please enter your email address.'
+      : !el.checkValidity() ? 'Your email address is invalid.' : '';
+    if (!message) {
+      el.classList.remove('field-invalid');
+      el.removeAttribute('aria-invalid');
+      msgEl.hidden = true;
+      return true;
+    }
+    if (show) {
+      el.classList.add('field-invalid');
+      el.setAttribute('aria-invalid', 'true');
+      msgEl.textContent = message;
+      msgEl.hidden = false;
+    }
+    return false;
+  }
+
+  // The red border and message go away as soon as a valid email is typed
+  document.getElementById('customerEmail').addEventListener('input', () => {
+    if (document.getElementById('customerEmail').classList.contains('field-invalid')) checkEmail({ show: false });
+  });
 
   function showError(msg) {
     errorEl.textContent = msg;
@@ -336,11 +530,20 @@
   let stripe, elements, addressEl, paymentEl;
   try {
     stripe = Stripe(stripeKey);
-    elements = stripe.elements({ clientSecret });
+    elements = stripe.elements({
+      clientSecret,
+      // Required fields left empty get a bold red border, like the email box
+      appearance: {
+        rules: {
+          '.Input--invalid': { border: '2px solid #d32f2f', boxShadow: '0 0 0 1px #d32f2f' },
+        },
+      },
+    });
 
+    // Stripe's address box (with address suggestions). We ship to the US and Canada.
     addressEl = elements.create('address', {
       mode: 'shipping',
-      allowedCountries: ['US'],
+      allowedCountries: ['US', 'CA'],
       fields: { phone: 'never' },
     });
     addressEl.mount('#address-element');
@@ -363,33 +566,70 @@
   // re-quotes and sets the PaymentIntent amount for whichever id we send, so
   // the price shown here always comes from the server.
   let shippingDebounce;
-  let lastZip = null;
-  let lastAddress = null;
+  let lastAddress = null;   // the address the current shipping quote is for
+  let quotedKey = null;     // country + postal code that was quoted successfully
+
+  const addressKey = (v) => `${v.address.country}|${v.address.postal_code}|${v.address.state}`;
   let selectedShippingId = 'cheapest';
   let shippingRequestSeq = 0;
+
+  // Tapping anywhere else closes an open shipping (i) pop-up
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.ship-price.open').forEach(el => el.classList.remove('open'));
+  });
 
   function renderShipping(data) {
     const option = (data.options || []).find(o => o.id === data.selectedOptionId);
     const estimate = data.deliveryEstimate || option?.deliveryEstimate || '';
 
+    // Shipping price with an (i) button showing the estimated delivery time
+    const shippingInfo = [
+      estimate ? `Estimated delivery: ${estimate}` : 'Delivery estimate not available',
+      option?.service ? `Shipped by ${option.service}` : '',
+    ].filter(Boolean);
+    // "Shipping (i)" label; the price stays on the right
+    function shippingLabel(idSuffix) {
+      const wrap = document.createElement('span');
+      wrap.className = 'ship-price';
+      const label = document.createElement('span');
+      label.textContent = 'Shipping';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ship-info';
+      btn.textContent = 'i';
+      btn.setAttribute('aria-label', 'Shipping details');
+      btn.setAttribute('aria-describedby', 'shipInfo' + idSuffix);
+      // Tap to open/close on phones; hover or keyboard focus also shows it
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        wrap.classList.toggle('open');
+      });
+      const pop = document.createElement('span');
+      pop.className = 'ship-info-pop';
+      pop.id = 'shipInfo' + idSuffix;
+      pop.setAttribute('role', 'tooltip');
+      shippingInfo.forEach((line, i) => {
+        if (i) pop.appendChild(document.createElement('br'));
+        pop.appendChild(document.createTextNode(line));
+      });
+      wrap.append(label, btn, pop);
+      return wrap;
+    }
+
     // Order summary at top
     const shippingEl = document.getElementById('checkoutShippingDisplay');
-    shippingEl.textContent = data.displayRate + ' ';
-    const note = document.createElement('span');
-    note.style.cssText = 'color:#999; font-size:0.8rem;';
-    note.textContent = [option?.service, estimate].filter(Boolean).join(' — ');
-    shippingEl.appendChild(note);
+    document.getElementById('checkoutShippingLabel').replaceChildren(shippingLabel('Desktop'));
+    shippingEl.textContent = data.displayRate;
     shippingEl.style.color = '#555';
     shippingEl.style.fontStyle = 'normal';
-    // Utah sales tax, worked out by the cart Worker from the shipping address
+
+    // Sales tax, worked out by the cart Worker from the shipping address
     const taxCents = Number(data.taxCents) || 0;
     const taxText = '$' + (taxCents / 100).toFixed(2);
-    const taxLabel = 'Utah sales tax' + (data.taxRate ? ` (${+(data.taxRate * 100).toFixed(3)}%)` : '');
     document.getElementById('checkoutTaxRow').style.display = taxCents > 0 ? 'flex' : 'none';
-    document.getElementById('checkoutTaxLabel').textContent = taxLabel;
     document.getElementById('checkoutTax').textContent = taxText;
     document.getElementById('mobileTaxRow').style.display = taxCents > 0 ? '' : 'none';
-    document.getElementById('mobileTaxLabel').textContent = taxLabel;
     document.getElementById('mobileTax').textContent = taxText;
 
     document.getElementById('checkoutTotalRow').style.display = 'flex';
@@ -397,6 +637,7 @@
 
     // Phone total above Pay Now
     const mobileShipping = document.getElementById('mobileShipping');
+    document.getElementById('mobileShippingLabel').replaceChildren(shippingLabel('Mobile'));
     mobileShipping.textContent = data.displayRate;
     mobileShipping.classList.remove('mt-muted');
     document.getElementById('mobileTotalAmount').textContent = '$' + (data.newTotal / 100).toFixed(2);
@@ -414,7 +655,7 @@
       radio.checked = opt.id === data.selectedOptionId;
       radio.addEventListener('change', () => {
         selectedShippingId = opt.id;
-        calculateShipping();
+        calculateShipping({ keepOptions: true });
       });
       const text = document.createElement('span');
       const tag = opt.cheapest && opt.fastest ? 'Cheapest & fastest' : opt.cheapest ? 'Cheapest' : 'Fastest';
@@ -422,7 +663,7 @@
       title.textContent = `${tag}: ${opt.displayRate}`;
       const detail = document.createElement('span');
       detail.style.cssText = 'display:block; font-size:0.8rem; color:#4a7a4a;';
-      detail.textContent = [opt.service, opt.deliveryEstimate].filter(Boolean).join(' — ');
+      detail.textContent = [opt.service, opt.deliveryEstimate && `estimated delivery ${opt.deliveryEstimate}`].filter(Boolean).join(' · ');
       text.append(title, detail);
       label.append(radio, text);
       list.appendChild(label);
@@ -430,9 +671,36 @@
     document.getElementById('shippingRateInline').style.display = 'block';
   }
 
-  async function calculateShipping() {
+  // Take the previous shipping, tax and total off the page (shown again once
+  // a new quote arrives), so an old price is never left on screen.
+  function clearShipping(text, { keepOptions = false } = {}) {
+    const shippingEl = document.getElementById('checkoutShippingDisplay');
+    shippingEl.textContent = text;
+    shippingEl.style.color = '#999';
+    shippingEl.style.fontStyle = 'italic';
+    document.getElementById('checkoutShippingLabel').textContent = 'Shipping';
+    document.getElementById('checkoutTaxRow').style.display = 'none';
+    document.getElementById('checkoutTotalRow').style.display = 'none';
+
+    const mobileShipping = document.getElementById('mobileShipping');
+    mobileShipping.textContent = text;
+    mobileShipping.classList.add('mt-muted');
+    document.getElementById('mobileShippingLabel').textContent = 'Shipping';
+    document.getElementById('mobileTaxRow').style.display = 'none';
+    document.getElementById('mobileTotalAmount').textContent = subtotalText;
+
+    if (!keepOptions) {
+      document.getElementById('shippingRateInline').style.display = 'none';
+      document.getElementById('shippingOptions').replaceChildren();
+    }
+  }
+
+  async function calculateShipping({ keepOptions = false } = {}) {
     if (!lastAddress) return;
     const seq = ++shippingRequestSeq;
+    const key = addressKey(lastAddress);
+    quotedKey = null;
+    clearShipping('Calculating…', { keepOptions });
     const customerEmail = document.getElementById('customerEmail').value || undefined;
     shippingStatus.textContent = 'Calculating shipping…';
     // Don't let the customer pay while the amount is being changed.
@@ -462,25 +730,47 @@
       if (!res.ok) throw new Error(data.error);
 
       renderShipping(data);
+      quotedKey = key;
       shippingStatus.textContent = '';
     } catch (err) {
       if (seq !== shippingRequestSeq) return;
-      shippingStatus.textContent = 'Could not calculate shipping. You can still proceed.';
+      clearShipping('Not available');
+      shippingStatus.textContent = err.message && /only ship/i.test(err.message)
+        ? err.message
+        : "We couldn't calculate shipping for this address. Please check it, or try again in a moment.";
     } finally {
       if (seq === shippingRequestSeq) submitBtn.disabled = false;
     }
   }
 
-  // When address is complete, calculate shipping — only if ZIP changed
+  // Shipping only needs the address itself. Stripe's own "complete" also
+  // waits for the full name, so check the address parts here instead.
+  const POSTAL_FORMATS = { US: /^\d{5}(-\d{4})?$/, CA: /^[A-Za-z]\d[A-Za-z] ?\d[A-Za-z]\d$/ };
+  function addressReady(v) {
+    const a = v?.address || {};
+    const format = POSTAL_FORMATS[a.country];
+    return Boolean(format && a.line1 && a.city && a.state && format.test(String(a.postal_code || '').trim()));
+  }
+
+  // When the address is filled in, calculate shipping (again only if the
+  // country, postal code or state changed).
   addressEl.on('change', (e) => {
-    if (!e.complete) return;
     clearTimeout(shippingDebounce);
-    shippingDebounce = setTimeout(async () => {
-      const { value } = await addressEl.getValue();
-      const zip = value?.address?.postal_code;
-      if (!zip || zip === lastZip) return;
-      lastZip = zip;
-      lastAddress = value;
+    if (!addressReady(e.value)) {
+      // Address now incomplete: the old quote no longer applies.
+      if (lastAddress) {
+        lastAddress = null;
+        quotedKey = null;
+        shippingRequestSeq++; // ignore any quote still on its way
+        clearShipping('Enter shipping address');
+        shippingStatus.textContent = '';
+        submitBtn.disabled = false;
+      }
+      return;
+    }
+    shippingDebounce = setTimeout(() => {
+      lastAddress = e.value;
+      if (addressKey(e.value) === quotedKey) return;
       calculateShipping();
     }, 800);
   });
@@ -488,9 +778,52 @@
   // Submit
   formEl.addEventListener('submit', async (e) => {
     e.preventDefault();
+    errorEl.style.display = 'none';
+
+    // Required: email, full name, country/region and address.
+    const emailEl = document.getElementById('customerEmail');
+    // Check every required field at once; each problem is shown under its
+    // own field (email by us, name/address/card by Stripe), not in a banner.
+    const emailOk = checkEmail();
+    let stripeFieldsOk = true;
+    try {
+      const { error: fieldError } = await elements.submit();
+      if (fieldError) stripeFieldsOk = false;
+    } catch (err) { /* older Stripe.js without submit(): checks below still apply */ }
+
+    if (!emailOk || !stripeFieldsOk) {
+      // Bring the first field that needs filling in into view (with its heading)
+      let target = emailEl.parentElement;
+      if (emailOk) {
+        const { complete } = await addressEl.getValue();
+        target = document.getElementById(complete ? 'payment-element' : 'address-element').parentElement;
+      } else {
+        emailEl.focus({ preventScroll: true });
+      }
+      goTo(target);
+      return;
+    }
+
+    // Shipping (and any sales tax) must be worked out for this exact address first
+    const { complete: addrComplete, value: addr } = await addressEl.getValue();
+    const a = addr?.address || {};
+    if (!addrComplete || !addr.name?.trim() || !a.country || !a.line1 || !a.city || !a.state || !a.postal_code) {
+      showError('Please fill in your full name, country or region, and full delivery address.');
+      goTo(document.getElementById('address-element').parentElement);
+      return;
+    }
+    if (addressKey(addr) !== quotedKey) {
+      // Pay Now is disabled while a quote runs, so getting here means the
+      // address changed moments ago or the last quote failed: quote it now.
+      showError('Shipping is still being calculated for this address. Please wait a moment and try again.');
+      clearTimeout(shippingDebounce);
+      lastAddress = addr;
+      calculateShipping();
+      return;
+    }
+
     submitBtn.disabled = true;
     submitBtn.textContent = 'Processing…';
-    errorEl.style.display = 'none';
 
     // Before paying: the worker re-checks stock (always) and the Turnstile token (if any)
     const tsEl = document.querySelector('[name="cf-turnstile-response"]');
@@ -500,7 +833,7 @@
         const tsRes = await fetch(`${workerUrl}/verify-turnstile`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ turnstileToken, paymentIntentId }),
+          body: JSON.stringify({ turnstileToken, paymentIntentId, customerEmail: emailEl.value, shippingName: addr.name, shippingAddress: addr.address }),
         });
         const tsData = await tsRes.json();
         if (!tsRes.ok) throw new Error(tsData.error);
@@ -513,24 +846,13 @@
     }
 
     try {
-      const { value: addrValue } = await addressEl.getValue();
       const customerEmail = document.getElementById('customerEmail').value || undefined;
       const { error } = await stripe.confirmPayment({
         elements,
         confirmParams: {
           return_url: `${window.location.origin}/shop/success`,
           receipt_email: customerEmail,
-          shipping: addrValue?.address ? {
-            name: addrValue.name || '',
-            address: {
-              line1: addrValue.address.line1 || '',
-              line2: addrValue.address.line2 || '',
-              city: addrValue.address.city || '',
-              state: addrValue.address.state || '',
-              postal_code: addrValue.address.postal_code || '',
-              country: addrValue.address.country || 'US',
-            },
-          } : undefined,
+          shipping: { name: addr.name, address: addr.address },
         },
       });
 

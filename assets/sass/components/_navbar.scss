@@ -497,6 +497,15 @@
     }
 }
 
+/* Checkout page, any screen size: slide away when scrolling down, back when scrolling up */
+#navbar.navbar-minimal {
+    transition: transform 0.25s ease;
+}
+
+#navbar.navbar-minimal.nav-hidden {
+    transform: translateY(calc(-100% - 6px));
+}
+
 @media (prefers-reduced-motion: reduce) {
     #navbar,
     #navbar * {
