@@ -36,7 +36,7 @@ googleAnalytics = "G-GFWBYJPVXR"
   turnstileSiteKey = "0x4AAAAAAB_XENp3OdtwuY8i"
   workerURL = "https://forms.arielsdoodles.com"
   cartWorkerURL = "https://arielsdoodles-cart.arielsdoodles.workers.dev"
-  enableShop = false
+  enableShop = true
 
 [Params.asset]
   fontawesome_css = ["css/fontawesome-all.min.css"]
