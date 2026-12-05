@@ -7,7 +7,7 @@ image: /images/2027_Front_Cover.png
 images:
   - /images/Back_Cover_2027.png
 stock: 20
-weightOz: 15.13
+weightOz: 8.97
 dimensions:
   length: 12
   width: 12
