@@ -298,6 +298,60 @@
     outline: 2px solid #2a6e2a;
     outline-offset: 2px;
   }
+
+  /* Return Policy link under the payment fields, and its popup */
+  .policy-link {
+    display: inline-block;
+    margin-top: 0.6rem;
+    padding: 0;
+    background: none !important;
+    border: none;
+    box-shadow: none !important;
+    width: auto;
+    height: auto;
+    line-height: 1.4;
+    color: #555 !important;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: normal;
+    text-transform: none;
+    letter-spacing: normal;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .policy-link:hover { color: #222 !important; }
+
+  .policy-dialog {
+    width: min(560px, calc(100vw - 2rem));
+    max-height: calc(100vh - 4rem);
+    overflow-y: auto;
+    padding: 1.75rem 1.5rem 1.25rem;
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+    color: #222;
+    line-height: 1.55;
+  }
+  .policy-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+  .policy-dialog h2 { margin: 0 2rem 0.75rem 0; font-size: 1.35rem; }
+  .policy-dialog h3 { margin: 1.25rem 0 0.5rem; font-size: 1.05rem; }
+  .policy-dialog p { margin: 0 0 0.75rem; font-size: 0.95rem; }
+  .policy-close {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.75rem;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    background: none !important;
+    border: none;
+    box-shadow: none !important;
+    font-size: 1.6rem;
+    line-height: 1;
+    color: #666 !important;
+    cursor: pointer;
+  }
+  .policy-close:hover { color: #222 !important; }
 </style>
 <section class="wrapper style1">
   <div class="inner" style="width: 100%; max-width: 1040px; margin: 0 auto; padding: 2rem 1rem; box-sizing: border-box;">
@@ -373,6 +427,7 @@
       <div style="margin-bottom:1.5rem;">
         <label style="display:block; font-weight:600; margin-bottom:0.5rem; font-size:0.875rem;">Payment</label>
         <div id="payment-element"></div>
+        <button type="button" class="policy-link" id="returnPolicyLink" aria-haspopup="dialog">Return Policy</button>
       </div>
 
       <!-- Phones: total + expandable item list right above Pay Now -->
@@ -394,6 +449,16 @@
       </button>
       <p style="text-align:center; color:#999; font-size:0.8rem; margin-top:0.75rem;">Powered by Stripe · Secure checkout</p>
     </form>
+
+    <dialog id="returnPolicy" class="policy-dialog" aria-labelledby="returnPolicyTitle">
+      <button type="button" class="policy-close" aria-label="Close">&times;</button>
+      <h2 id="returnPolicyTitle">Returns &amp; Refunds</h2>
+      <p>We accept returns within 30 days of delivery. If 30 days have passed since you received your order, unfortunately, we cannot offer a refund or exchange.</p>
+      <p>To be eligible for a return, items must be unused and in their original condition.</p>
+      <p>Customers are responsible for return shipping costs. Original shipping charges are non-refundable. If a refund is issued, the cost of return shipping will not be included in the refund.</p>
+      <h3>Damaged or Incorrect Items</h3>
+      <p>If your order arrives damaged or you receive the wrong item, please email us at <a href="mailto:ariel@arielsdoodles.com">ariel@arielsdoodles.com</a>. Include a photo of the item and a brief description of the issue so we can help make things right.</p>
+    </dialog>
     </div>
     </div>
   </div>
@@ -407,6 +472,19 @@
     s.defer = true;
     document.head.appendChild(s);
   }
+
+  // Return Policy popup: opens from the link under Payment; closes with ×, Esc, or a click outside it
+  (() => {
+    const dialog = document.getElementById('returnPolicy');
+    document.getElementById('returnPolicyLink').addEventListener('click', () => dialog.showModal());
+    dialog.querySelector('.policy-close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => {
+      if (e.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!inside) dialog.close();
+    });
+  })();
 </script>
 <script>
 (async () => {
