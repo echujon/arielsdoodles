@@ -8,11 +8,11 @@ images: []
 productId: prod_TRGPRc8Qht7xR4
 priceId: price_1SUNt0GWnDaMybgFN2s28QDy
 stock: 5
-weightOz: 0.05
+weightOz: 0.0023
 dimensions:
-  length: 3
-  width: 3
-  height: 0.1
+  length: 1
+  width: 1
+  height: 0.01
 layout: item
 id: sticker
 ---
