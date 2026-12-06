@@ -1,0 +1,10 @@
+mailers:
+  - name: FlatMailer
+    type: flat
+    inside:
+      length: 14.875
+      width: 12.5625
+      height: 2
+    outside: null
+    weightOz: 5.23
+    available: true
