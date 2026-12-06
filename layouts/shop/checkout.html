@@ -926,6 +926,8 @@
 
     try {
       const customerEmail = document.getElementById('customerEmail').value || undefined;
+      // The success page shows where the receipt went (kept in this tab only)
+      try { sessionStorage.setItem('arielsdoodles_receipt_email', customerEmail || ''); } catch (e) {}
       const { error } = await stripe.confirmPayment({
         elements,
         confirmParams: {

@@ -1,8 +1,9 @@
 {{ define "main" }}
 <section class="wrapper style1">
   <div class="inner" style="text-align: center; padding: 3rem 1rem;">
-    <h1 style="color: #4CAF50;">&#10003; Order Confirmed!</h1>
-    <p>Thank you for your purchase. You'll receive a receipt by email shortly.</p>
+    <h1 style="color: #4CAF50; font-family: 'providence_sansregular', sans-serif;">&#10003; Order Confirmed!</h1>
+    <p>Thank you for your purchase!</p>
+    <p id="receipt-note">A receipt has been sent to <strong id="receipt-email">your email</strong>. If you don't see it in your inbox, please check your spam or junk folder.</p>
 
     <div id="order-details" style="display:none; max-width: 480px; margin: 2rem auto; text-align: left; background: #f9f9f9; border-radius: 8px; padding: 1.5rem;">
       <h3 style="margin-bottom: 1rem;">Order Summary</h3>
@@ -25,6 +26,12 @@
 
 <script>
 localStorage.removeItem('arielsdoodles_cart');
+
+// Show the address the receipt went to (saved by the checkout in this tab)
+try {
+  const receiptEmail = sessionStorage.getItem('arielsdoodles_receipt_email');
+  if (receiptEmail) document.getElementById('receipt-email').textContent = receiptEmail;
+} catch (e) {}
 
 (async () => {
   const params = new URLSearchParams(window.location.search);
