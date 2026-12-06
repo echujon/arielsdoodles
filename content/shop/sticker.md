@@ -7,7 +7,7 @@ image: /images/gallery/fulls/cats/DnD/Barbarian.png
 images: []
 productId: prod_TRGPRc8Qht7xR4
 priceId: price_1SUNt0GWnDaMybgFN2s28QDy
-stock: 5
+stock: 0
 weightOz: 0.0023
 dimensions:
   length: 1

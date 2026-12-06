@@ -25,14 +25,24 @@
     return asset ? String(asset.url || asset) : path;
   };
 
+  // Sveltia renders previews with React; its copy provides the state hook
+  const React = globalThis.__SVELTIA_CMS_REACT__;
+
   const ShopItemPreview = ({ entry, widgetFor, getAsset }) => {
     const get = (key) => plain(entry.getIn(['data', key]));
     const title = get('title') || 'Untitled item';
     const image = get('image');
     const images = (Array.isArray(get('images')) ? get('images') : []).filter(Boolean);
+    // Clicking a thumbnail shows it as the main image (0 = the primary image)
+    const [selected, setSelected] = React.useState(0);
+    const gallery = [image, ...images];
+    const shown = selected < gallery.length ? selected : 0;
+    const mainImage = gallery[shown];
     const price = get('price');
-    const dims = get('dimensions');
-    const weight = get('weightOz');
+    // Hidden when the item's "Show size & weight" switch is off, like the live page
+    const showSpecs = get('showSpecs') !== false;
+    const dims = showSpecs ? get('dimensions') : null;
+    const weight = showSpecs ? get('weightOz') : null;
     const canBuy = Number(price) > 0;
 
     return html`
@@ -43,11 +53,11 @@
           <div class="product-detail-inner">
             ${image ? html`
               <div class="product-detail-image">
-                <img id="productMainImage" src=${assetURL(getAsset, image)} alt=${title} />
+                <img id="productMainImage" src=${assetURL(getAsset, mainImage)} alt=${title} />
                 ${images.length > 0 ? html`
                   <div class="product-detail-thumbnails">
-                    <img src=${assetURL(getAsset, image)} alt=${title} class="thumbnail active" />
-                    ${images.map((p) => html`<img src=${assetURL(getAsset, p)} alt=${title} class="thumbnail" />`)}
+                    ${gallery.map((p, i) => html`<img key=${i} src=${assetURL(getAsset, p)} alt=${title}
+                      class=${i === shown ? 'thumbnail active' : 'thumbnail'} onClick=${() => setSelected(i)} />`)}
                   </div>` : null}
               </div>` : null}
             <div class="product-detail-info">

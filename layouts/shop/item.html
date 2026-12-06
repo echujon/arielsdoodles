@@ -36,7 +36,8 @@
                 {{ .Content }}
             </div>
 
-            {{ if or .Params.weightOz .Params.dimensions }}
+            {{/* Shown unless the item's "Show size & weight" switch is turned off in the admin */}}
+            {{ if and (ne .Params.showSpecs false) (or .Params.weightOz .Params.dimensions) }}
             <ul class="product-detail-specs">
                 {{ with .Params.dimensions }}
                 <li><strong>Size:</strong> {{ .length }} × {{ .width }} × {{ .height }} in</li>

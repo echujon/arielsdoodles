@@ -50,7 +50,7 @@ collections:
         value_type: int
         min: 0
         required: false
-        hint: "How many you have to sell. Can be left empty while the item is a draft, but needed (at least 1) to add it to the shop. Changing the number and saving sets the live count to it, for example after restocking. Sales lower the live count on their own; the Shop status above shows how many are left. Set 0 to mark it sold out."
+        hint: "How many you have to sell. Can be left empty while the item is a draft, but needed (at least 1) to add it to the shop. Changing the number and saving sets the live count to it, for example after restocking. Each sale lowers this number on its own (reopen the item to see the latest). Set 0 to mark it sold out."
       - label: Weight (oz)
         name: weightOz
         widget: number
@@ -67,6 +67,7 @@ collections:
           - { label: Length (in), name: length, widget: number, value_type: float, min: 0, step: 0.25 }
           - { label: Width (in), name: width, widget: number, value_type: float, min: 0, step: 0.25 }
           - { label: Height / Thickness (in), name: height, widget: number, value_type: float, min: 0, step: 0.01 }
+      - { label: Show size & weight, name: showSpecs, widget: boolean, default: true, required: false, hint: "Show the size and weight on the item's page. Shipping uses them either way." }
       - { label: Description, name: body, widget: markdown, required: false }
       - { label: Layout, name: layout, widget: hidden, default: item }
       - { label: ID, name: id, widget: string, required: false, hint: "Slug used internally (e.g. sticker, nov-2024-kitty-print)" }

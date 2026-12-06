@@ -6,7 +6,7 @@ price: 40
 image: /images/2027_Front_Cover.png
 images:
   - /images/Back_Cover_2027.png
-stock: 20
+stock: 18
 weightOz: 8.97
 dimensions:
   length: 12
