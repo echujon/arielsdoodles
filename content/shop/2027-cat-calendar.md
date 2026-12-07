@@ -12,6 +12,7 @@ dimensions:
   length: 12
   width: 12
   height: 0.25
+showSpecs: false
 layout: item
 id: 2027-Calendar
 ---
