@@ -7,12 +7,13 @@ image: /images/gallery/fulls/cats/calendar/2024/November.png
 images: []
 productId: prod_TRFlJyWV19jksX
 priceId: price_1SUNG0GWnDaMybgFTJpEQ3on
-stock: 0
+stock: 6
 weightOz: 3
 dimensions:
   length: 12
   width: 9
   height: 0.25
+showSpecs: false
 layout: item
 id: nov-2024-kitty-print
 ---
