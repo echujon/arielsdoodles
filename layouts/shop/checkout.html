@@ -352,6 +352,23 @@
     cursor: pointer;
   }
   .policy-close:hover { color: #222 !important; }
+
+  /* "Held for you" countdown above Pay Now, and the warning once it ends */
+  .hold-note {
+    margin: 0 0 0.75rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    background: #f0f9f0;
+    border: 1px solid #c3e6c3;
+    color: #2a6e2a;
+  }
+  .hold-note.ended {
+    background: #fff8e6;
+    border-color: #f2d58a;
+    color: #7a5600;
+  }
 </style>
 <section class="wrapper style1">
   <div class="inner" style="width: 100%; max-width: 1040px; margin: 0 auto; padding: 2rem 1rem; box-sizing: border-box;">
@@ -443,6 +460,8 @@
           <div class="mt-row" id="mobileTaxRow" style="display:none;"><span>Sales tax</span><span id="mobileTax">$0.00</span></div>
         </div>
       </details>
+
+      <p id="holdNote" class="hold-note" role="status" hidden></p>
 
       <button id="submitBtn" type="submit" style="display:block; width:100%; max-width:none; height:auto; line-height:1.2; margin:0 auto; padding:0.875rem; text-align:center; background:#4CAF50; color:white !important; border:none; border-radius:6px; font-size:1rem; font-weight:600; cursor:pointer; transition:background 0.2s;">
         Pay Now
@@ -588,7 +607,7 @@
 
   // Create PaymentIntent on worker (Turnstile verified on submit instead)
   const items = cart.map(i => ({ slug: i.slug, quantity: i.quantity }));
-  let paymentIntentId, clientSecret;
+  let paymentIntentId, clientSecret, holdExpiresAt = null, holdMinutes = 10;
   try {
     const res = await fetch(`${workerUrl}/create-session`, {
       method: 'POST',
@@ -599,6 +618,8 @@
     if (!res.ok) throw new Error(data.error || 'Failed to create checkout session');
     paymentIntentId = data.paymentIntentId;
     clientSecret = data.clientSecret;
+    holdExpiresAt = data.holdExpiresAt || null;
+    holdMinutes = data.holdMinutes || holdMinutes;
   } catch (e) {
     loadingEl.style.display = 'none';
     showError(e.message);
@@ -640,6 +661,54 @@
 
   loadingEl.style.display = 'none';
   formEl.style.display = 'block';
+
+  // Hold: the Worker keeps the items for this checkout for holdMinutes, so
+  // nobody else can buy them while this buyer pays. After that they go back
+  // on sale; this buyer can still pay if they haven't sold (the Worker
+  // checks again on Pay Now).
+  const holdNote = document.getElementById('holdNote');
+  let holdTimer = null;
+  let paying = false;     // Pay Now pressed and the payment is under way
+  let released = false;   // the hold was let go as the buyer left the page
+
+  function setHold(expiresAt) {
+    if (expiresAt) holdExpiresAt = expiresAt;
+    clearInterval(holdTimer);
+    if (!holdExpiresAt) { holdNote.hidden = true; return; }
+    const tick = () => {
+      const left = holdExpiresAt - Date.now();
+      holdNote.hidden = false;
+      if (left > 0) {
+        const m = Math.floor(left / 60000);
+        const sec = String(Math.floor((left % 60000) / 1000)).padStart(2, '0');
+        holdNote.className = 'hold-note';
+        holdNote.textContent = `Your items are held for you for ${m}:${sec}.`;
+      } else {
+        clearInterval(holdTimer);
+        holdNote.className = 'hold-note ended';
+        holdNote.textContent = `Your ${holdMinutes}-minute hold has ended, so your items went back on sale. ` +
+          `If someone else buys them first they won't be available. You can still press Pay Now and we'll check.`;
+      }
+    };
+    tick();
+    holdTimer = setInterval(tick, 1000);
+  }
+  setHold();
+
+  // Leaving checkout (closing the tab, or going back to the cart) puts the
+  // items back on sale right away, unless a payment is going through.
+  window.addEventListener('pagehide', () => {
+    if (paying || released || !holdExpiresAt) return;
+    released = true;
+    try {
+      navigator.sendBeacon(`${workerUrl}/release-hold`, JSON.stringify({ paymentIntentId }));
+    } catch (e) { /* the hold still ends on its own */ }
+  });
+  // Coming back to this page with the Back button after leaving: the hold
+  // was let go, so start a fresh checkout
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted && released) location.reload();
+  });
 
   // Shipping: the worker offers up to two options (cheapest, fastest). It
   // re-quotes and sets the PaymentIntent amount for whichever id we send, so
@@ -800,6 +869,13 @@
       const data = await res.json();
       if (seq !== shippingRequestSeq) return; // a newer request superseded this one
 
+      if (res.status === 409 && data.outOfStock) {
+        // An item can't be held any more (see the hold note above Pay Now)
+        clearShipping('Not available');
+        shippingStatus.textContent = '';
+        showError(data.error);
+        return;
+      }
       if (res.status === 409 && selectedShippingId !== 'cheapest') {
         // The chosen option isn't offered for this quote any more.
         selectedShippingId = 'cheapest';
@@ -809,6 +885,7 @@
       if (!res.ok) throw new Error(data.error);
 
       renderShipping(data);
+      setHold(data.holdExpiresAt);
       quotedKey = key;
       shippingStatus.textContent = '';
     } catch (err) {
@@ -916,6 +993,7 @@
         });
         const tsData = await tsRes.json();
         if (!tsRes.ok) throw new Error(tsData.error);
+        setHold(tsData.holdExpiresAt);
       } catch (err) {
         showError(err.message);
         submitBtn.disabled = false;
@@ -928,6 +1006,7 @@
       const customerEmail = document.getElementById('customerEmail').value || undefined;
       // The success page shows where the receipt went (kept in this tab only)
       try { sessionStorage.setItem('arielsdoodles_receipt_email', customerEmail || ''); } catch (e) {}
+      paying = true;
       const { error } = await stripe.confirmPayment({
         elements,
         confirmParams: {
@@ -938,6 +1017,7 @@
       });
 
       if (error) {
+        paying = false;
         showError(error.message);
         submitBtn.disabled = false;
         submitBtn.textContent = 'Pay Now';
@@ -945,6 +1025,7 @@
       // No else — on success Stripe redirects to return_url automatically
     } catch (err) {
       console.error('Payment error:', err);
+      paying = false;
       showError('Something went wrong. Please try again.');
       submitBtn.disabled = false;
       submitBtn.textContent = 'Pay Now';

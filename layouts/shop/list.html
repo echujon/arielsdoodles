@@ -230,7 +230,12 @@
                 const res = await fetch(`${workerUrl}/stock?slug=${encodeURIComponent(slug)}`);
                 if (!res.ok) return;
                 const data = await res.json();
-                if (!data.available || data.quantity === 0) {
+                if ((!data.available || data.quantity === 0) && data.held > 0) {
+                    // The rest are in someone's checkout; back on sale if they don't pay
+                    el.textContent = "In someone's checkout. Check back soon.";
+                    el.className = 'stock-status stock-low';
+                    if (btn) { btn.disabled = true; btn.textContent = 'Unavailable'; }
+                } else if (!data.available || data.quantity === 0) {
                     el.textContent = 'Sold out';
                     el.className = 'stock-status stock-out';
                     if (btn) { btn.disabled = true; btn.textContent = 'Sold Out'; }

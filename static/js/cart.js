@@ -88,7 +88,9 @@ class ShoppingCart {
         if (res.ok) {
           const data = await res.json();
           if (!data.available) {
-            this.showNotification(`${name} is sold out`, 'error');
+            this.showNotification(data.held > 0
+              ? `${name} is in someone's checkout right now. Check back in a few minutes.`
+              : `${name} is sold out`, 'error');
             return;
           }
           if (data.quantity != null) maxStock = data.quantity;
@@ -140,16 +142,70 @@ class ShoppingCart {
     if (quantity <= 0) {
       this.cart.splice(index, 1);
     } else {
-      const maxStock = this.cart[index].maxStock;
-      if (maxStock != null && quantity > maxStock) {
-        this.showNotification(`Only ${maxStock} available`, 'error');
-        quantity = maxStock;
-      }
+      const previous = this.cart[index].quantity;
       this.cart[index].quantity = quantity;
+      // Going up: check the live count, since other shoppers' checkouts may
+      // be holding some (lowering it never needs a check)
+      if (quantity > previous) this.checkStockSoon(slug, previous);
     }
 
     this.saveCart();
     this.updateUI();
+  }
+
+  /**
+   * Check an item's live stock half a second after the last quantity change,
+   * so several taps on + make one request.
+   */
+  checkStockSoon(slug, before) {
+    this.stockChecks = this.stockChecks || new Map();
+    const pending = this.stockChecks.get(slug);
+    clearTimeout(pending?.timer);
+    const from = pending ? pending.from : before; // the quantity before this run of taps
+    const timer = setTimeout(() => {
+      this.stockChecks.delete(slug);
+      this.checkLiveStock(slug, from);
+    }, 500);
+    this.stockChecks.set(slug, { timer, from });
+  }
+
+  /**
+   * Lower the cart quantity to what's free right now (not sold, and not in
+   * someone else's checkout) and say why. `from`: the quantity before the
+   * change, kept if none are free at the moment (checkout explains then).
+   */
+  async checkLiveStock(slug, from) {
+    let data = null;
+    try {
+      const res = await fetch(`${this.workerUrl}/stock?slug=${encodeURIComponent(slug)}`);
+      if (res.ok) data = await res.json();
+    } catch (e) { /* use the limit saved when it was added */ }
+
+    const item = this.cart.find(i => i.slug === slug);
+    if (!item) return;
+    let limit;
+    if (data && data.quantity != null) limit = data.available ? data.quantity : 0;
+    else if (data && data.available === false) limit = 0;
+    else if (!data) limit = item.maxStock ?? null;
+    else return; // no stock count kept for this item
+    if (data?.quantity > 0) item.maxStock = data.quantity;
+    if (limit == null || item.quantity <= limit) return;
+
+    let message;
+    if (limit > 0) {
+      item.quantity = limit;
+      message = data?.held > 0
+        ? `Only ${limit} of ${item.name} available right now. The rest are in someone's checkout.`
+        : `Only ${limit} of ${item.name} available`;
+    } else {
+      item.quantity = Math.min(item.quantity, Math.max(from, 1));
+      message = data?.held > 0
+        ? `${item.name} is in someone's checkout right now. Check back in a few minutes.`
+        : `${item.name} is sold out`;
+    }
+    this.saveCart();
+    this.updateUI();
+    this.showNotification(message, 'error');
   }
 
   /**

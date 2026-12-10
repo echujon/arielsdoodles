@@ -93,7 +93,14 @@
         if (!res.ok) return;
         const data = await res.json();
 
-        if (!data.available || data.quantity === 0) {
+        if ((!data.available || data.quantity === 0) && data.held > 0) {
+            // The rest are in someone's checkout; back on sale if they don't pay
+            statusEl.textContent = "In someone's checkout right now. Check back in a few minutes.";
+            statusEl.className = 'stock-status stock-low';
+            if (addToCartBtn) { addToCartBtn.disabled = true; addToCartBtn.textContent = 'Unavailable'; }
+            if (qtyInput) qtyInput.disabled = true;
+            if (qtyIncrease) qtyIncrease.disabled = true;
+        } else if (!data.available || data.quantity === 0) {
             statusEl.textContent = 'Sold out';
             statusEl.className = 'stock-status stock-out';
             if (addToCartBtn) { addToCartBtn.disabled = true; addToCartBtn.textContent = 'Sold Out'; }
