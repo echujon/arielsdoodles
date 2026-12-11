@@ -9,6 +9,20 @@ backend:
 media_folder: assets/images
 public_folder: /images
 
+# Uploads are shrunk in the browser before they're saved to GitHub: photos
+# become WebP at quality 90, no bigger than 2400px on the long side (the site
+# shows at most 1600px). Smaller pictures aren't enlarged. GIFs are left as
+# they are so animations keep working. Keep full-size originals elsewhere.
+media_libraries:
+  default:
+    config:
+      transformations:
+        jpeg: { format: webp, quality: 90, width: 2400, height: 2400 }
+        png: { format: webp, quality: 90, width: 2400, height: 2400 }
+        webp: { format: webp, quality: 90, width: 2400, height: 2400 }
+        heic: { format: webp, quality: 90, width: 2400, height: 2400 }
+        avif: { format: webp, quality: 90, width: 2400, height: 2400 }
+
 collections:
   - name: shop
     label: Shop Items

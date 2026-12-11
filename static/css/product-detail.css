@@ -21,9 +21,16 @@
     }
 }
 
+/* Every picture shows in the same square frame (like the commission page's
+   slideshow), so switching pictures never changes the page's length. Taller
+   or wider pictures are fitted inside, not cropped, with grey either side. */
 .product-detail-image img#productMainImage {
+    display: block;
     width: 100%;
     height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    background-color: #f5f5f5;
     border-radius: 8px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
