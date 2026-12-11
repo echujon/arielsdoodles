@@ -2,7 +2,7 @@
 title: 2027 Cat Calendar
 draft: false
 date: 2026-12-01T20:12:00
-price: 40
+price: 40.00
 image: /images/2027_Front_Cover.png
 images:
   - /images/Back_Cover_2027.png

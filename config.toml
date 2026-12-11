@@ -44,8 +44,8 @@ disableKinds = ["taxonomy"]
 [Params]
   enableShop = true
   cartWorkerURL = "https://arielsdoodles-cart.fchujon.workers.dev"
-  stripePublishableKey = "pk_test_51NYiz2GWnDaMybgFD1k2fJbIF0VCuqn7VZoaVRCmbHEqnwgW0ZtFvpxNecZLJhhDnkQkYQ4erWZGd589Df7jx3Cw00oANyO28m"
-
+  #stripePublishableKey = "pk_test_51NYiz2GWnDaMybgFD1k2fJbIF0VCuqn7VZoaVRCmbHEqnwgW0ZtFvpxNecZLJhhDnkQkYQ4erWZGd589Df7jx3Cw00oANyO28m"
+   stripePublishableKey="pk_live_51NYiz2GWnDaMybgFpQzEFRyuQwcfj90MVFAYMJvEWcmvczE8q4Te8VxqnZ6VhkK2RoKmkJ7DuW9KR8WaXMrOTaS100FpTboB0K"
 [Params.social]
   email = "arielchujonart@gmail.com"
   facebook = "https://www.facebook.com/arielchujonart"
