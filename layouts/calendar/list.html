@@ -81,39 +81,9 @@
         <p style="color: red;">DEBUG: Images not found - .Params.images is empty</p>
         {{ end }}
         <div class="calendar-description">
-            {{ if .Params.soldOut }}
-            <p><b>Thanks for your support! We have sold out of our {{ $year }} Cat Calendars!!!</b></p>
-            <p>Please subscribe to our <a href="#subscribe">mailing list</a> to get notified about our new products and upcoming events!</p>
-            {{ else }}
-            <p><b>Reserve your {{ $year }} Cat Calendar — no payment needed today!</b> Just fill out the form below to hold one or more calendars.</p>
-            <p>Each calendar will be 12" x 12" and cost $40 (not including shipping).</p>
-            <p><b>Reserve now to get your calendars for just $32 each — save $8 per calendar!</b></p>
-            {{ with .Params.reservationEnds }}{{ $ends := time.AsTime . }}
-            <p><b>Reservations end {{ $ends.Format "January" }} {{ humanize $ends.Day }}.</b></p>
-            {{ end }}
-            {{ end }}
+            <p><b>Reservations for the {{ $year }} Cat Calendar are done. Thank you for your support!</b></p>
+            <p>You can find the calendar in the <a href="/shop/2027-cat-calendar/">shop</a>.</p>
         </div>
-        {{ if not .Params.soldOut }}
-        <div class="calendar-form-container">
-
-        {{/* Define custom fields for calendar reservation */}}
-        {{ $calendarFields := slice
-            (dict "name" "formType" "type" "hidden" "value" "preorder")
-            (dict "name" "name" "label" "Name" "type" "text" "required" true )
-            (dict "name" "email" "label" "Email" "type" "email" "required" true )
-            (dict "name" "quantity" "label" "How many calendars?" "type" "number" "required" true "min" 1 "max" 1000)
-        }}
-
-        {{/* Call contact form partial with custom configuration */}}
-        {{ partial "form" (dict
-            "fields" $calendarFields
-            "submitText" "Reserve Calendar(s)"
-            "successMessage" .Params.confirmationMessage
-            "workerURL" site.Params.workerURL
-            "skipTurnstile" true
-        ) }}
-        </div>
-        {{ end }}
     </div>
 </section>
 {{end}}
