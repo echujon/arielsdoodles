@@ -6,7 +6,7 @@ price: 3
 image: /images/gallery/fulls/cats/DnD/Barbarian.png
 images:
   - /images/barbarian_sticker_2.webp
-stock: 5
+stock: 3
 weightOz: 0.2
 dimensions:
   length: 1
