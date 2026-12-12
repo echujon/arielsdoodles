@@ -4,7 +4,8 @@ draft: false
 date: 2023-09-12T23:14:32-06:00
 price: 3
 image: /images/gallery/fulls/cats/DnD/Barbarian.png
-images: []
+images:
+  - /images/barbarian_sticker_2.webp
 stock: 5
 weightOz: 0.2
 dimensions:
