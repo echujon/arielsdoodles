@@ -7,7 +7,7 @@ image: /images/2027_Front_Cover.png
 images:
   - /images/Back_Cover_2027.png
   - /images/PXL_20261211_183638561.webp
-stock: 18
+stock: 5
 weightOz: 8.97
 dimensions:
   length: 12
