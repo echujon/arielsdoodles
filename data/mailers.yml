@@ -8,3 +8,12 @@ mailers:
     outside: null
     weightOz: 5.23
     available: true
+  - name: Regular envelope
+    type: envelope
+    inside:
+      length: 4.25
+      width: 9.5
+      height: 0.08
+    outside: null
+    weightOz: 0.2
+    available: true
