@@ -7,7 +7,7 @@ image: /images/gallery/fulls/cats/DnD/Barbarian.png
 images:
   - /images/barbarian_sticker_2.webp
 stock: 3
-weightOz: 0.2
+weightOz: 0.05
 dimensions:
   length: 1
   width: 1
