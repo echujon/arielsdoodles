@@ -1,5 +1,5 @@
 ---
-title: November 2026 Kitty Print
+title: November 2024 Kitty Print
 slug: ''
 draft: false
 date: 2023-09-12T23:14:32-06:00
