@@ -38,6 +38,12 @@ collections:
       value: item
     fields:
       - { label: Title, name: title, widget: string }
+      - label: Page address
+        name: slug
+        widget: string
+        required: false
+        pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', "Use lowercase letters, numbers and dashes only, e.g. barbarian-kitty"]
+        hint: "Optional. The end of the item's web address: barbarian-kitty makes it arielsdoodles.com/shop/barbarian-kitty/. Leave empty to use the file name. Changing it later is fine: the old address sends people to the new one, and the cart, stock and Stripe aren't affected."
       - { label: Shop, name: draft, widget: shopStatus, default: true, worker: "https://arielsdoodles-cart.arielsdoodles.workers.dev", hint: "New items start as drafts (not in the shop). Click Add to Shop, then Save, when it is ready to sell." }
       - { label: Date, name: date, widget: datetime }
       - label: Price (USD)

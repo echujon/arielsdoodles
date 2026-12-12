@@ -86,3 +86,17 @@ weight = 40
 name = "Contact"
 url = "/contact/"
 weight = 50
+# A Netlify _redirects file, built from layouts/index.redirects, so a shop
+# item whose page address (slug) was changed in the admin still answers at
+# its old /shop/<file name>/ address.
+[mediaTypes."text/netlify"]
+delimiter = ""
+
+[outputFormats.REDIRECTS]
+mediaType = "text/netlify"
+baseName = "_redirects"
+isPlainText = true
+notAlternative = true
+
+[outputs]
+home = ["HTML", "RSS", "REDIRECTS"]

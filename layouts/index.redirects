@@ -1,0 +1,9 @@
+{{- /* Netlify redirects: shop items given a Page address (slug) in the admin
+       keep working at their old /shop/<file name>/ address. */ -}}
+{{- range where site.RegularPages "Section" "shop" }}
+{{- $old := printf "/shop/%s/" .File.ContentBaseName }}
+{{- if ne .RelPermalink $old }}
+{{ $old }} {{ .RelPermalink }} 301
+{{ strings.TrimSuffix "/" $old }} {{ .RelPermalink }} 301
+{{- end }}
+{{- end }}
