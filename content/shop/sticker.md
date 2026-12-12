@@ -6,7 +6,7 @@ price: 3
 image: /images/gallery/fulls/cats/DnD/Barbarian.png
 images: []
 stock: 5
-weightOz: 0.0023
+weightOz: 0.2
 dimensions:
   length: 1
   width: 1
