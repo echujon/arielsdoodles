@@ -19,6 +19,8 @@ showForm: false
 
 In the game Clowder, you're a neighborhood sleuth tracking down lost kitties that have been up to mischief all year. These furballs are picky, and they will only settle into a clowder with the right company. Follow the paw prints, round up the right kitties, and become the most seasoned detective on the block!
 
+**Clowder:** A group of cats.
+
 Clowder can be played two ways: **Versus** or **Co-op**.
 
 **Components:**
@@ -31,7 +33,7 @@ Clowder can be played two ways: **Versus** or **Co-op**.
 
 # Clowder Basics
 
-In Clowder you have 3 cats per season:
+A clowder is a set of cats. Each season has 3 cats:
 
 <div class="kitty-grid">
 
@@ -67,6 +69,8 @@ Mouse <span class="kitty-card mouse-card">![Mouse](/images/clowder/Mouse.png)</s
 
 ## Paw Token Recovery
 
+*(completer, unless noted)*
+
 | Type | VS | Co-op |
 |------|----|-------|
 | Purrfect | 3 | 1 |
@@ -95,7 +99,7 @@ You must keep at least 4 cards in hand (2p) or 3 cards in hand (3–4p). The min
 
 **Setup:** Each player takes 3 paw tokens. Remove the Mouse cards and shuffle the 48 Kitty cards. Deal face down: 7 per player (2p) or 5 per player (3–4p). Shuffle the Mouse cards back into the remaining deck, place it in the middle as the Lost Kitties draw deck, and set the 3 magnifying glass tokens beside it.
 
-**Turn Order:** The person who most recently saw a cat in real life (or left of the dealer) goes first.
+**Turn Order:** The person who most recently saw a cat in real life (or left of the dealer) goes first. Play clockwise.
 
 ## Paw Tokens
 
@@ -113,20 +117,20 @@ They act as wild cards and can help complete a clowder of any kind.
 
 ## On Your Turn
 
-1. **Gather (optional):** Before an action, you may gather all your cards (hand and hideaways) into your hand.
+1. **Gather (optional):** Before an action, you may gather all your cards (hand and hideouts) into your hand.
 2. **Take one action.**
 3. **Complete clowders (optional):** After your action, you may complete one or more clowders.
 4. **Replenish:** Draw back up to minimum hand size. (This ends clowder-building for the turn.)
-5. **Make hideaways (optional):** You may create hideaways to end your turn, as long as you keep at least your minimum hand size.
+5. **Make hideouts (optional):** You may create hideouts to end your turn, as long as you keep at least your minimum hand size.
 6. **Double tap** to signify your turn is over.
 
-## Hideaways
+## Hideouts
 
-Before the first turn, players may create up to 2 hideaways by placing cards face down (1–3 cards each). These cards are "safe" from the Ask Action.
+Before the first turn, players may create up to 2 hideouts by placing cards face down (1–3 cards each). These cards are "safe" from the Ask Action.
 
 ## Actions
 
-**Ask:** Cards come only from the target's hand, never their hideaways. You may not ask for Mouse cards. Choose one of the following two:
+**Ask:** Cards come only from the target's hand, never their hideouts. You may not ask for Mouse cards. Choose one of the following two:
 
 - **By Season:** "Do you have any [season] cats?" The target gives you 1 card of that season.
 - **By Kitty Name (Show Proof):** Reveal one [kitty name] from your hand, then say "Give me all your [kitty name] cards." The target gives you all cards of that name.
@@ -138,11 +142,11 @@ Before the first turn, players may create up to 2 hideaways by placing cards fac
 
 **Scout (disable a paw token):** Look at the top 3 of Lost Kitties deck. Keep 1; put the other 2 on the bottom.
 
-**Snoop (disable a paw token):** Choose one of another player's hideaways and take 2 cards from it (or 1, if that's all it holds). Look privately, keep 1, and return the rest face down.
+**Snoop (disable a paw token):** Choose one of another player's hideouts and take 2 cards from it (or 1, if that's all it holds). Look privately, keep 1, and return the rest face down.
 
-**Investigate (use magnifying glass):** Look at up to 4 cards across another player's hideaways. Take 1; return the rest face down.
+**Investigate (use magnifying glass):** Look at up to 4 cards across another player's hideouts. Take 1; return the rest face down.
 
-**Protect (use magnifying glass):** After taking your action, place the token on top of one of your hideaways. No one may look at it until your next turn, when you return the token to the center.
+**Protect (use magnifying glass):** After taking your action, place the token on top of one of your hideouts. No one may look at it until your next turn, when you return the token to the center.
 
 \*\*If an action drops a target below their minimum hand size, they immediately draw from Lost Kitties back up to the minimum.
 
@@ -157,6 +161,8 @@ The end game is triggered when the Lost Kitties deck runs out or when a player c
 **Objective:** As a team of sleuths, work together to earn as many experience points as possible by recovering clowders. The team fails if all magnifying glass tokens are flipped, or if any sleuth has no clowder by the end of the game.
 
 **Setup:** Deal cards face down — 5 per player (2p) or 4 per player (3–4p) — from the shuffled 52-card deck. Place the rest in the middle as the Lost Kitties draw deck. Each player takes 4 paw tokens (2p) or 3 (3–4p), face up. Set 3 magnifying glass tokens face up by the deck.
+
+**Turn Order:** The person who most recently saw a cat in real life (or left of the dealer) goes first. Play clockwise.
 
 **IMPORTANT:** Pick up your cards without seeing the fronts. Hold them facing outward — you see everyone's cards but your own.
 
@@ -212,12 +218,12 @@ When the Lost Kitties deck runs out, each player takes one final turn. The team 
 
 ## See How You Did (points)
 
-- 1–10: Rookies (more XP needed!)
-- 11–20: Goodie Gumshoes!
-- 21–30: Famous Shamuses!
-- 31–40: Private Eyes: Catchin' Cats!
-- 41–50: True "Crazy Cat Lady" Detectives!
-- 51+: Legends, impossible!
+- 1–15: Rookies (more XP needed!)
+- 16–25: Goodie Gumshoes!
+- 26–35: Famous Shamuses!
+- 36–45: Private Eyes: Catchin' Cats!
+- 46–55: True "Crazy Cat Lady" Detectives!
+- 56+: Legends, solving the impossible!
 
 **Strategy:** Communication is key. Although in-game actions are limited to Hints and Asks (which cost Paw Tokens), players are encouraged to strategize together, as long as they don't reveal hidden information. Keep track of how you spend your Paw Tokens, and think about the best ways to recover them. If you want to add or improve the rules, go for it! Most of all, have fun!
 
