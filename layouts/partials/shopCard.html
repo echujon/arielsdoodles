@@ -1,0 +1,40 @@
+{{/* One item card on the shop page. Context: the item page. */}}
+<div class="product-item">
+    <a href="{{ .Permalink }}" class="product-link">
+        {{ if .Params.image }}
+        <div class="product-image-wrapper">
+            <img src="{{ partial "shopImage" .Params.image }}" alt="{{ .Title }}" class="product-image" />
+        </div>
+        {{ end }}
+
+        <div class="product-info">
+            <h2 class="product-title">{{ .Title }}</h2>
+
+            {{ if .Params.description }}
+            <p class="product-description">{{ .Params.description }}</p>
+            {{ end }}
+
+            {{ if .Params.price }}
+            <p class="product-price">${{ .Params.price }}</p>
+            {{ end }}
+
+            {{ if .Params.price }}
+            <p class="stock-status" data-slug="{{ .File.ContentBaseName }}"></p>
+            {{ end }}
+        </div>
+    </a>
+
+    <!-- Add to Cart Button. The cart Worker looks up the Stripe price by
+         the item's file name (slug), so the page doesn't need Stripe IDs. -->
+    {{ if .Params.price }}
+    <button
+        class="add-to-cart-btn"
+        data-slug="{{ .File.ContentBaseName }}"
+        data-name="{{ .Title }}"
+        data-price="{{ math.Round (mul .Params.price 100) }}"
+        {{ if .Params.image }}data-image="{{ partial "shopImage" .Params.image }}"{{ end }}
+    >
+        Add to Cart
+    </button>
+    {{ end }}
+</div>

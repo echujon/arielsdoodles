@@ -26,7 +26,7 @@
 {{/* Each name in "galleries" matches a data/portfolio-<name>.yml file */}}
 {{ $multiple := gt (len .Params.galleries) 1 }}
 {{ range .Params.galleries }}
-  {{ with index site.Data (printf "portfolio-%s" .) }}
+  {{ with index hugo.Data (printf "portfolio-%s" .) }}
     {{ $gallery := . }}
     {{/* With one gallery, the page title already says what it is */}}
     {{ if not $multiple }}{{ $gallery = merge . (dict "title" nil) }}{{ end }}

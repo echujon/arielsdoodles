@@ -1,5 +1,6 @@
 ---
 title: 2027 Cat Calendar
+category: calendar
 draft: false
 date: 2026-12-01T20:12:00
 price: 40.00

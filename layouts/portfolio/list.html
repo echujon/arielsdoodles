@@ -82,7 +82,7 @@
     {{/* Cover = first picture of the page's first gallery */}}
     {{ $cover := "" }}
     {{ with index .Params.galleries 0 }}
-      {{ with index site.Data (printf "portfolio-%s" .) }}
+      {{ with index hugo.Data (printf "portfolio-%s" .) }}
         {{ with index .pictures 0 }}{{ $cover = .thumb | default .image }}{{ end }}
       {{ end }}
     {{ end }}

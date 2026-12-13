@@ -5,7 +5,7 @@
     </div>
 </section>
 {{ $portfolioData := slice }}
-{{ range $key, $value := site.Data }}
+{{ range $key, $value := hugo.Data }}
 {{ if hasPrefix $key "portfolio-" }}
 {{ $portfolioData = $portfolioData | append $value }}
 {{end}}
