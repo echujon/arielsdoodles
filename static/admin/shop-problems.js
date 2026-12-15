@@ -3,7 +3,7 @@
 // after a big push). Each name opens that item; clicking Save there tries again.
 // Uses the cart worker's GET /item-status, which lists every item's last setup.
 (function () {
-  const WORKER = 'https://arielsdoodles-cart.arielsdoodles.workers.dev';
+  const WORKER = 'https://cart.arielsdoodles.com';
   // Each check costs the worker one KV "list" (1,000 a day on Cloudflare's
   // free plan), so no steady polling: check on load, after each save (when
   // the queued setup has had time to run), and on returning to the tab.

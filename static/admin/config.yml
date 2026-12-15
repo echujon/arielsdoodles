@@ -54,7 +54,7 @@ collections:
           - { label: Print, value: print }
           - { label: Sticker, value: sticker }
         hint: "Which section of the shop page it's listed under (Calendars first, then Games, Prints and Stickers). Items without one are listed last, under More."
-      - { label: Shop, name: draft, widget: shopStatus, default: true, worker: "https://arielsdoodles-cart.arielsdoodles.workers.dev", hint: "New items start as drafts (not in the shop). Click Add to Shop, then Save, when it is ready to sell." }
+      - { label: Shop, name: draft, widget: shopStatus, default: true, worker: "https://cart.arielsdoodles.com", hint: "New items start as drafts (not in the shop). Click Add to Shop, then Save, when it is ready to sell." }
       - { label: Date, name: date, widget: datetime }
       - label: Price (USD)
         name: price

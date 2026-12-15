@@ -1,5 +1,10 @@
-{{- /* Netlify redirects: shop items given a Page address (slug) in the admin
-       keep working at their old /shop/<file name>/ address. */ -}}
+{{- /* Netlify redirects.
+       The site's Netlify address goes to the real one: the shop's Worker only
+       answers pages on arielsdoodles.com, so on the Netlify address every stock
+       check and checkout failed with "Access to fetch ... blocked by CORS". */ -}}
+https://arielsdoodles.netlify.app/* https://arielsdoodles.com/:splat 301!
+{{- /* Shop items given a Page address (slug) in the admin keep working at
+       their old /shop/<file name>/ address. */ -}}
 {{- range where site.RegularPages "Section" "shop" }}
 {{- $old := printf "/shop/%s/" .File.ContentBaseName }}
 {{- if ne .RelPermalink $old }}
