@@ -31,11 +31,12 @@
   <!-- Pinned so a new Sveltia release can't change the admin without warning -->
   <script src="https://unpkg.com/@sveltia/cms@5.1.0/dist/sveltia-cms.js"></script>
   <!-- Our admin scripts: the shop item preview that looks like the real
-       product page, and the "Add to Shop" button with its status line.
+       product page, the "Add to Shop" button with its status line, and the
+       corner notice listing shop items that aren't set up for sale.
        Browsers may cache JS for hours; a fresh URL each load keeps them current.
        Written in place (not appended) so they run right after Sveltia, in order. -->
   <script>
-    ['/admin/preview.js', '/admin/shop-status.js'].forEach(function (src) {
+    ['/admin/preview.js', '/admin/shop-status.js', '/admin/shop-problems.js'].forEach(function (src) {
       document.write('<script src="' + src + '?t=' + Date.now() + '"><\/script>');
     });
   </script>

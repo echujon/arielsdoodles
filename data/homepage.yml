@@ -3,7 +3,7 @@ triptych_sections:
   - title: "Shop"
     section_items:
        - image: "/images/2027_Front_Cover.png"
-         link: "/shop/2027-cat-calendar/"
+         link: "/shop/"
   - title: "Commissions"
     section_items:
        - image: "/images/gallery/fulls/commissions/pets/Murphy_LittleRed_Topol.png"

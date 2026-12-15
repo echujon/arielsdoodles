@@ -89,6 +89,13 @@
           const done = isNew ? 'Set up in Stripe.' : updated.length ? `Updated in Stripe (${updated.join(', ')}).` : 'Stripe is up to date.';
           return this.setState({ line: { kind: 'wait', text: `${done} Waiting for the site to update (usually 1–2 minutes)…` } });
         }
+        if (st.state === 'syncing') {
+          // Queued by a push: set up one item at a time, so it can take a few minutes.
+          const stuck = Date.now() - (st.updatedAt || 0) > 15 * 60 * 1000;
+          return this.setState({ line: stuck
+            ? { kind: 'error', text: 'Setting it up in Stripe didn’t finish. Click Save to try again.' }
+            : { kind: 'wait', text: 'Being set up in Stripe (items are done one at a time)…' } });
+        }
         if (!savedAt) {
           // Opened an item that isn't fully set up, and nothing saved yet.
           return this.setState({ line: { kind: 'error', text: 'Not set up for sale yet. Fill in what’s needed and click Save.' } });
