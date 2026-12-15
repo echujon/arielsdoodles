@@ -9,6 +9,7 @@
     {{- /* Sections, in this order. Set with the Category field in the admin. */}}
     {{- $sections := slice
         (dict "key" "calendar" "title" "Calendars")
+        (dict "key" "game" "title" "Games")
         (dict "key" "print" "title" "Prints")
         (dict "key" "sticker" "title" "Stickers") }}
     {{- $keys := slice }}{{ range $sections }}{{ $keys = $keys | append .key }}{{ end }}
