@@ -1,5 +1,6 @@
 ---
 title: 2027 Cat Calendar
+slug: ''
 category: calendar
 draft: false
 date: 2026-12-01T20:12:00
@@ -8,7 +9,7 @@ image: /images/2027_Front_Cover.png
 images:
   - /images/Back_Cover_2027.png
   - /images/PXL_20261211_183638561.webp
-stock: 5
+stock: 20
 weightOz: 8.97
 dimensions:
   length: 12
