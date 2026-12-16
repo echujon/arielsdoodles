@@ -175,17 +175,25 @@
         const quantity = parseInt(qtyInput.value) || 1;
 
         if (window.shoppingCart) {
+            if (addToCartBtn.classList.contains('adding')) return; // already adding
             const maxStock = parseInt(qtyInput?.dataset.maxStock) || null;
-            await window.shoppingCart.addItem(slug, name, price, quantity, image, maxStock);
 
-            // Visual feedback
-            addToCartBtn.textContent = 'Added!';
-            addToCartBtn.classList.add('added');
-
-            setTimeout(() => {
-                addToCartBtn.textContent = 'Add to Cart';
-                addToCartBtn.classList.remove('added');
-            }, 2000);
+            // Spinning circle while adding (at least 600 ms, so it's seen)
+            addToCartBtn.style.width = addToCartBtn.offsetWidth + 'px'; // same size while spinning
+            addToCartBtn.style.height = addToCartBtn.offsetHeight + 'px';
+            addToCartBtn.classList.add('adding');
+            addToCartBtn.innerHTML = '<span class="btn-spinner" role="status" aria-label="Adding to cart"></span>';
+            try {
+                await Promise.all([
+                    window.shoppingCart.addItem(slug, name, price, quantity, image, maxStock),
+                    new Promise(r => setTimeout(r, 600)),
+                ]);
+            } finally {
+                addToCartBtn.classList.remove('adding');
+                addToCartBtn.style.width = addToCartBtn.style.height = '';
+                // The stock check may have marked it Sold Out meanwhile
+                if (!addToCartBtn.disabled) addToCartBtn.textContent = 'Add to Cart';
+            }
 
             // Reset quantity to 1 after adding
             qtyInput.value = 1;

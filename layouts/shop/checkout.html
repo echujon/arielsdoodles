@@ -165,6 +165,16 @@
     font-size: 1.1rem;
   }
 
+  /* Pay Now: black like Add to Cart, grey on hover */
+  #submitBtn:hover:not(:disabled) { background: #333 !important; }
+  #submitBtn:disabled { opacity: 0.6; cursor: default; }
+
+  /* Everything in the Order summary in Comfortaa (icons keep their icon font) */
+  .checkout-summary,
+  .checkout-summary *:not(i) {
+    font-family: 'Comfortaa', sans-serif;
+  }
+
   @media (max-width: 850px) {
     .checkout-layout {
       grid-template-columns: minmax(0, 1fr);
@@ -216,14 +226,14 @@
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      color: #2a9d2a;
+      color: #000;
     }
 
     /* Dropdown arrow next to the price; flips when open */
     .checkout-mobile-total .mt-caret {
       display: inline-block;
       font-size: 0.85rem;
-      color: #2a6e2a;
+      color: #000000;
       transition: transform 0.2s ease;
     }
 
@@ -389,7 +399,7 @@
       <div id="checkoutItems" style="margin-bottom:0.75rem;"></div>
       <div style="display:flex; justify-content:space-between; font-weight:700; font-size:1.1rem; border-top:1px solid #e0e0e0; padding-top:0.75rem;">
         <span>Subtotal</span>
-        <span id="checkoutSubtotal" style="color:#2a9d2a;">$0.00</span>
+        <span id="checkoutSubtotal" style="color:#000;">$0.00</span>
       </div>
       <div style="display:flex; justify-content:space-between; font-size:0.95rem; margin-top:0.25rem; color:#555;">
         <span id="checkoutShippingLabel">Shipping</span>
@@ -401,7 +411,7 @@
       </div>
       <div id="checkoutTotalRow" style="display:none; justify-content:space-between; font-weight:700; font-size:1.1rem; border-top:1px solid #e0e0e0; margin-top:0.5rem; padding-top:0.5rem;">
         <span>Total</span>
-        <span id="checkoutTotal" style="color:#2a9d2a;">$0.00</span>
+        <span id="checkoutTotal" style="color:#000;">$0.00</span>
       </div>
     </div>
     </aside>
@@ -463,7 +473,7 @@
 
       <p id="holdNote" class="hold-note" role="status" hidden></p>
 
-      <button id="submitBtn" type="submit" style="display:block; width:100%; max-width:none; height:auto; line-height:1.2; margin:0 auto; padding:0.875rem; text-align:center; background:#4CAF50; color:white !important; border:none; border-radius:6px; font-size:1rem; font-weight:600; cursor:pointer; transition:background 0.2s;">
+      <button id="submitBtn" type="submit" style="display:block; width:100%; max-width:none; height:auto; line-height:1.2; margin:0 auto; padding:0.875rem; text-align:center; background:#000; color:white !important; border:none; border-radius:6px; font-family:'Comfortaa', sans-serif; font-size:1rem; font-weight:700; cursor:pointer; transition:background 0.2s;">
         Pay Now
       </button>
       <p style="text-align:center; color:#999; font-size:0.8rem; margin-top:0.75rem;">Powered by Stripe · Secure checkout</p>
