@@ -169,9 +169,26 @@
   #submitBtn:hover:not(:disabled) { background: #333 !important; }
   #submitBtn:disabled { opacity: 0.6; cursor: default; }
 
-  /* Everything in the Order summary in Comfortaa (icons keep their icon font) */
+  /* "Enter shipping address" / "Calculating…": small, wraps instead of
+     running into the Shipping label */
+  .ship-waiting {
+    font-size: 0.8rem;
+    text-align: right;
+    min-width: 0;
+  }
+
+  #checkoutShippingLabel,
+  #mobileShippingLabel {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* Everything in the Order summary and the phone Order Overview in Comfortaa
+     (icons keep their icon font) */
   .checkout-summary,
-  .checkout-summary *:not(i) {
+  .checkout-summary *:not(i),
+  .checkout-mobile-total,
+  .checkout-mobile-total *:not(i) {
     font-family: 'Comfortaa', sans-serif;
   }
 
@@ -261,7 +278,9 @@
 
     .checkout-mobile-total .mt-muted {
       color: #999;
-      font-style: italic;
+      font-size: 0.8rem;
+      text-align: right;
+      min-width: 0;
     }
   }
 
@@ -401,9 +420,9 @@
         <span>Subtotal</span>
         <span id="checkoutSubtotal" style="color:#000;">$0.00</span>
       </div>
-      <div style="display:flex; justify-content:space-between; font-size:0.95rem; margin-top:0.25rem; color:#555;">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:0.75rem; font-size:0.95rem; margin-top:0.25rem; color:#555;">
         <span id="checkoutShippingLabel">Shipping</span>
-        <span id="checkoutShippingDisplay" style="color:#999; font-style:italic;">Enter shipping address</span>
+        <span id="checkoutShippingDisplay" class="ship-waiting" style="color:#999;">Enter shipping address</span>
       </div>
       <div id="checkoutTaxRow" style="display:none; justify-content:space-between; font-size:0.95rem; margin-top:0.25rem; color:#555;">
         <span>Sales tax</span>
@@ -780,7 +799,7 @@
     document.getElementById('checkoutShippingLabel').replaceChildren(shippingLabel('Desktop'));
     shippingEl.textContent = data.displayRate;
     shippingEl.style.color = '#555';
-    shippingEl.style.fontStyle = 'normal';
+    shippingEl.classList.remove('ship-waiting');
 
     // Sales tax, worked out by the cart Worker from the shipping address
     const taxCents = Number(data.taxCents) || 0;
@@ -835,7 +854,7 @@
     const shippingEl = document.getElementById('checkoutShippingDisplay');
     shippingEl.textContent = text;
     shippingEl.style.color = '#999';
-    shippingEl.style.fontStyle = 'italic';
+    shippingEl.classList.add('ship-waiting');
     document.getElementById('checkoutShippingLabel').textContent = 'Shipping';
     document.getElementById('checkoutTaxRow').style.display = 'none';
     document.getElementById('checkoutTotalRow').style.display = 'none';
