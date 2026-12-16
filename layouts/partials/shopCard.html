@@ -1,6 +1,6 @@
 {{/* One item card on the shop page. Context: the item page. */}}
 <div class="product-item">
-    <a href="{{ .Permalink }}" class="product-link">
+    <a href="{{ .RelPermalink }}" class="product-link">
         {{ if .Params.image }}
         <div class="product-image-wrapper">
             <img src="{{ partial "shopImage" .Params.image }}" alt="{{ .Title }}" class="product-image" />

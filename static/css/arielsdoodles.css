@@ -7,6 +7,27 @@
     font-display: swap;
 }
 
+
+/* Comfortaa for all ordinary text. Headings keep the theme's Source Sans
+   Pro, and anything in the Ariel's Doodles font (.doodles-font: menu, page
+   and section titles) keeps that font. This file loads after the theme,
+   so these beat its reset; any more specific font rule still wins. */
+body, input, select, textarea, button {
+    font-family: 'Comfortaa', sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Source Sans Pro', Helvetica, sans-serif;
+}
+
+/* Headings inside an element that sets its own font follow that font */
+.doodles-font h1, .doodles-font h2, .doodles-font h3,
+.doodles-font h4, .doodles-font h5, .doodles-font h6,
+.formkit-header h1, .formkit-header h2, .formkit-header h3,
+.formkit-header h4, .formkit-header h5, .formkit-header h6 {
+    font-family: inherit;
+}
+
 .doodles-font {
     font-family: 'providence_sansregular';
     font-weight: 300;
@@ -93,6 +114,33 @@ section#pets {
 .formkit-background {
     max-width: 100% !important;
     box-sizing: border-box !important;
+}
+
+/* Footer Subscribe button (Kit form): match the Add to Cart and
+   Checkout buttons - black, white Comfortaa text, square corners.
+   Kit puts its colours inline, so these need !important. */
+#subscribe .formkit-submit {
+    background-color: #000 !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 0 !important;
+    font-family: 'Comfortaa', sans-serif !important;
+    font-weight: 700 !important;
+    transition: background-color 0.2s;
+}
+
+#subscribe .formkit-submit span {
+    color: #fff !important;
+    font-family: 'Comfortaa', sans-serif !important;
+    font-weight: 700 !important;
+}
+
+#subscribe .formkit-submit:hover {
+    background-color: #333 !important;
+}
+
+#subscribe .formkit-submit:active {
+    transform: scale(0.98);
 }
 
 /* Media Queries should be flat, not nested */

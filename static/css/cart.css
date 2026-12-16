@@ -301,23 +301,36 @@
 }
 
 .checkout-button {
-  padding: 0.75rem;
+  /* Full width with centred text; undo the theme's fixed button
+     height, line-height and 20rem max width */
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  line-height: 1.2;
+  text-align: center;
+  padding: 0.875rem;
   border: none;
-  border-radius: 6px;
+  border-radius: 0;
+  font-family: 'Comfortaa', sans-serif;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s;
 }
 
+/* Matches the Add to Cart button: black, Comfortaa, square corners */
 .checkout-button {
-  background: #4CAF50;
+  background: #000;
   color: white !important;
 }
 
 .checkout-button:hover:not(:disabled) {
-  background: #45a049;
-  transform: translateY(-1px);
+  background: #333;
+}
+
+.checkout-button:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .checkout-button:disabled {
