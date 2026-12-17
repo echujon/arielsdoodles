@@ -28,6 +28,9 @@
             font-weight: 700;
             border-radius: 4px 4px 0 0;
             padding: 0.10rem 0.10rem;
+            /* Tight padding keeps the yellow close to the word; the margin
+               gives it the same space as the other links (.53rem each side) */
+            margin: 0 0.43rem;
         }
     }
 
