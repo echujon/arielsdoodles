@@ -12,6 +12,12 @@
         margin-top: 0;
     }
 
+    .portfolio-intro {
+        text-align: center;
+        max-width: 40rem;
+        margin: 0 auto 1rem;
+    }
+
     .portfolio-cta {
         text-align: center;
         margin: 2.5rem auto 3rem;
@@ -20,6 +26,8 @@
 <section class="aling-center">
     <div class="inner">
         <h1 class="titlebar doodles-font">{{ .Title }}</h1>
+        {{/* Optional page intro (front matter "intro", may contain links) */}}
+        {{ with .Params.intro }}<p class="portfolio-intro">{{ . | safeHTML }}</p>{{ end }}
     </div>
 </section>
 
