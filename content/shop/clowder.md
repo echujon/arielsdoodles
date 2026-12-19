@@ -5,9 +5,8 @@ category: game
 draft: false
 date: 2026-12-19T04:02:00
 price: 35
-image: /images/clowder-instruction.webp
+image: /images/clowder-game-2.webp
 images:
-  - /images/clowder-game-2.webp
   - /images/clowder-tokens-cards.webp
 thumbnails: left
 stock: 20
