@@ -11,4 +11,7 @@ categories:
   - title: Games
     key: game
     order: newest
+  - title: coasters
+    key: coaster
+    order: newest
 thumbnails: bottom
