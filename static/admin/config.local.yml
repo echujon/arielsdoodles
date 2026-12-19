@@ -68,7 +68,7 @@ collections:
         name: images
         widget: pictureGallery
         required: false
-        hint: "Up to 11 pictures. The main picture (first) is the one shown in the shop and the cart."
+        hint: "Up to 11 pictures."
       # Stripe IDs now live in the cart Worker. Kept hidden so items set up
       # before that keep their IDs and the Worker can adopt them.
       - label: Picture thumbnails
@@ -76,7 +76,7 @@ collections:
         widget: thumbPosition
         allowDefault: true
         required: false
-        hint: "Where the small pictures go on this item's page when it has Additional Images. Leave it on the shop's setting (Shop Settings) or drag the strip to choose for this item. On small phones, left and right go under the picture."
+        hint: "Where the small pictures go on this item's page when it has more than one picture. Leave it on the shop's setting (Shop Settings) or drag the strip to choose for this item. On phones they always go under the picture."
       - { label: Stripe Product ID, name: productId, widget: hidden, required: false }
       - { label: Stripe Price ID, name: priceId, widget: hidden, required: false }
       - label: Stock
@@ -142,7 +142,7 @@ collections:
             name: thumbnails
             widget: thumbPosition
             default: bottom
-            hint: "Where item pages show the small pictures (when an item has Additional Images). Each item can choose differently in its own Picture thumbnails field."
+            hint: "Where item pages show the small pictures (when an item has more than one picture). Each item can choose differently in its own Picture thumbnails field."
 
   # Mailers and boxes the shop ships in. The cart Worker packs each order in
   # the smallest one the items fit in and prices postage for it.
