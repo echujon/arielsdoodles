@@ -62,14 +62,14 @@ collections:
         value_type: float
         min: 0
         step: 0.01
-      - { label: Primary Image, name: image, widget: image, required: false }
-      - label: Additional Images
+      # The Pictures field below sets both: its first picture is saved here
+      # (the main picture) and the rest in images. This one is hidden.
+      - { label: Primary Image, name: image, widget: mainPicture, required: false }
+      - label: Pictures
         name: images
-        widget: list
+        widget: pictureGallery
         required: false
-        min: 0
-        max: 10
-        field: { label: Image, name: image, widget: image }
+        hint: "Up to 11 pictures. The main picture (first) is the one shown in the shop and the cart."
       # Stripe IDs now live in the cart Worker. Kept hidden so items set up
       # before that keep their IDs and the Worker can adopt them.
       - label: Picture thumbnails
