@@ -5,9 +5,10 @@ category: game
 draft: true
 date: 2026-12-19T04:02:00
 price: 35
-image: /images/clowder-game-2.webp
-images: []
-thumbnails: ''
+image: /images/Clowder Rules.pdf.webp
+images:
+  - /images/clowder-game-2.webp
+thumbnails: left
 stock: 20
 weightOz: 4.94
 dimensions:
