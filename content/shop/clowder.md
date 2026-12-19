@@ -8,6 +8,7 @@ price: 35
 image: /images/clowder-instruction.webp
 images:
   - /images/clowder-game-2.webp
+  - /images/clowder-tokens-cards.webp
 thumbnails: left
 stock: 20
 weightOz: 4.94
