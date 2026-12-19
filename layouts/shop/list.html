@@ -6,12 +6,15 @@
 </section>
 
 <div class="product-list-container">
-    {{- /* Sections, in this order. Set with the Category field in the admin. */}}
-    {{- $sections := slice
-        (dict "key" "calendar" "title" "Calendars")
-        (dict "key" "game" "title" "Games")
-        (dict "key" "print" "title" "Prints")
-        (dict "key" "sticker" "title" "Stickers") }}
+    {{- /* Sections, in the order listed in the admin (Shop Settings >
+           Categories, saved in data/shop.yml). Each item's Category field
+           picks one. "order" sets how a section's items are sorted. */}}
+    {{- $sections := slice }}
+    {{- range (hugo.Data.shop.categories | default slice) }}
+    {{- if .key }}
+    {{- $sections = $sections | append (dict "key" .key "title" (.title | default .key) "order" (.order | default "newest")) }}
+    {{- end }}
+    {{- end }}
     {{- $keys := slice }}{{ range $sections }}{{ $keys = $keys | append .key }}{{ end }}
     {{- $other := where .Pages "Params.category" "not in" $keys }}
     {{- $used := slice }}
@@ -30,8 +33,9 @@
     {{- $items := cond (eq .key "") $other (where $.Pages "Params.category" .key) }}
     <section class="shop-section" id="{{ or .key "more" }}">
         <h2 class="shop-section-title doodles-font">{{ .title }}</h2>
-        {{- if eq .key "print" }}
-        {{- /* Prints by year, newest year first, months in calendar order */}}
+        {{- if eq .order "year" }}
+        {{- /* By year, newest year first, oldest-to-newest within a year
+               (prints: months in calendar order) */}}
         {{- range $items.GroupByDate "2006" }}
         <h3 class="shop-section-year">{{ .Key }}</h3>
         <div class="product-list">
@@ -40,8 +44,8 @@
         {{- end }}
         {{- else }}
         <div class="product-list">
-            {{- /* Newest first; stickers A–Z */}}
-            {{- range cond (eq .key "sticker") $items.ByTitle $items.ByDate.Reverse }}{{ partial "shopCard" . }}{{ end }}
+            {{- /* Newest first, or A–Z */}}
+            {{- range cond (eq .order "az") $items.ByTitle $items.ByDate.Reverse }}{{ partial "shopCard" . }}{{ end }}
         </div>
         {{- end }}
     </section>

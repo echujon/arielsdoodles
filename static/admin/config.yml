@@ -46,14 +46,14 @@ collections:
         hint: "Optional. The end of the item's web address: barbarian-kitty makes it arielsdoodles.com/shop/barbarian-kitty/. Leave empty to use the file name. Changing it later is fine: the old address sends people to the new one, and the cart, stock and Stripe aren't affected."
       - label: Category
         name: category
-        widget: select
+        widget: relation
+        collection: shopSettings
+        file: settings
+        value_field: "categories.*.key"
+        display_fields: ["categories.*.title"]
+        search_fields: ["categories.*.title"]
         required: false
-        options:
-          - { label: Calendar, value: calendar }
-          - { label: Game, value: game }
-          - { label: Print, value: print }
-          - { label: Sticker, value: sticker }
-        hint: "Which section of the shop page it's listed under (Calendars first, then Games, Prints and Stickers). Items without one are listed last, under More."
+        hint: "Which section of the shop page it's listed under. Add or reorder sections in Shop Settings. Items without one are listed last, under More."
       - { label: Shop, name: draft, widget: shopStatus, default: true, worker: "https://cart.arielsdoodles.com", hint: "New items start as drafts (not in the shop). Click Add to Shop, then Save, when it is ready to sell." }
       - { label: Date, name: date, widget: datetime }
       - label: Price (USD)
@@ -72,6 +72,12 @@ collections:
         field: { label: Image, name: image, widget: image }
       # Stripe IDs now live in the cart Worker. Kept hidden so items set up
       # before that keep their IDs and the Worker can adopt them.
+      - label: Picture thumbnails
+        name: thumbnails
+        widget: thumbPosition
+        allowDefault: true
+        required: false
+        hint: "Where the small pictures go on this item's page when it has Additional Images. Leave it on the shop's setting (Shop Settings) or drag the strip to choose for this item. On small phones, left and right go under the picture."
       - { label: Stripe Product ID, name: productId, widget: hidden, required: false }
       - { label: Stripe Price ID, name: priceId, widget: hidden, required: false }
       - label: Stock
@@ -101,6 +107,43 @@ collections:
       - { label: Description, name: body, widget: markdown, required: false }
       - { label: Layout, name: layout, widget: hidden, default: item }
       - { label: ID, name: id, widget: string, required: false, hint: "Slug used internally (e.g. sticker, nov-2024-kitty-print)" }
+
+  # Shop-wide settings: the shop page's sections (categories) and where
+  # item pages show their picture thumbnails. Saved in data/shop.yml.
+  - name: shopSettings
+    label: Shop Settings
+    files:
+      - name: settings
+        label: Shop Settings
+        file: data/shop.yml
+        format: yaml
+        fields:
+          - label: Categories
+            name: categories
+            widget: list
+            required: false
+            summary: "{{fields.title}}"
+            hint: "The sections of the shop page, in this order (drag to reorder). Each shop item picks one in its Category field. Sections with no items in the shop aren't shown."
+            fields:
+              - { label: Name, name: title, widget: string, hint: "Shown as the section's heading and button on the shop page, e.g. Stickers." }
+              - label: ID
+                name: key
+                widget: string
+                pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', "Use lowercase letters, numbers and dashes only, e.g. sticker"]
+                hint: "Short name saved in each item, e.g. sticker. Also the link to the section (arielsdoodles.com/shop/#sticker). Don't change it once items use it: they would move to More until you pick the category again."
+              - label: Order
+                name: order
+                widget: select
+                default: newest
+                options:
+                  - { label: Newest first, value: newest }
+                  - { label: A to Z, value: az }
+                  - { label: "By year (newest year first, months in order)", value: year }
+          - label: Picture thumbnails
+            name: thumbnails
+            widget: thumbPosition
+            default: bottom
+            hint: "Where item pages show the small pictures (when an item has Additional Images). Each item can choose differently in its own Picture thumbnails field."
 
   # Mailers and boxes the shop ships in. The cart Worker packs each order in
   # the smallest one the items fit in and prices postage for it.

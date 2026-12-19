@@ -8,8 +8,25 @@
 <div class="product-detail">
     <div class="product-detail-inner">
         {{ if .Params.image }}
-        <div class="product-detail-image">
-            <img id="productMainImage" src="{{ partial "shopImage" .Params.image }}" alt="{{ .Title }}" />
+        {{/* Thumbnails above, under, left or right of the picture: the item's
+             own "Picture thumbnails" setting, else the shop's (Shop Settings).
+             "side" is the older name for left. */}}
+        {{ $thumbs := .Params.thumbnails | default (hugo.Data.shop.thumbnails | default "bottom") }}
+        {{ if eq $thumbs "side" }}{{ $thumbs = "left" }}{{ end }}
+        <div class="product-detail-image{{ if and .Params.images (in (slice "top" "left" "right") $thumbs) }} thumbs-{{ $thumbs }}{{ end }}">
+            {{/* On phones the thumbnails always go under the picture, and the
+                 picture gets arrows and can be swiped (product-detail.css) */}}
+            <div class="product-main">
+                <img id="productMainImage" src="{{ partial "shopImage" .Params.image }}" alt="{{ .Title }}" />
+                {{ if .Params.images }}
+                <button type="button" class="product-main-arrow product-main-prev" aria-label="Previous picture" onclick="stepMainImage(-1)">
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button type="button" class="product-main-arrow product-main-next" aria-label="Next picture" onclick="stepMainImage(1)">
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                {{ end }}
+            </div>
             {{ if .Params.images }}
             <div class="product-detail-thumbnails">
                 <img src="{{ partial "shopImage" .Params.image }}" alt="{{ .Title }}" class="thumbnail active" onclick="setMainImage(this)" />
@@ -203,10 +220,52 @@
     });
 })();
 
-function setMainImage(el) {
-    document.getElementById('productMainImage').src = el.src;
-    document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active'));
-    el.classList.add('active');
+// Picture gallery: thumbnails, and on phones the arrows and swiping
+function productThumbs() {
+    return Array.from(document.querySelectorAll('.product-detail-thumbnails .thumbnail'));
 }
+
+function showMainImage(index, direction) {
+    const thumbs = productThumbs();
+    const main = document.getElementById('productMainImage');
+    if (!thumbs.length || !main) return;
+    const i = (index + thumbs.length) % thumbs.length; // wraps around
+    main.src = thumbs[i].src;
+    thumbs.forEach((t, n) => t.classList.toggle('active', n === i));
+    // Slide in from the side it came from (arrows and swipes only)
+    main.classList.remove('slide-next', 'slide-prev');
+    if (direction) {
+        void main.offsetWidth; // restart the animation
+        main.classList.add(direction > 0 ? 'slide-next' : 'slide-prev');
+    }
+}
+
+function setMainImage(el) {
+    showMainImage(productThumbs().indexOf(el));
+}
+
+function stepMainImage(step) {
+    const current = productThumbs().findIndex(t => t.classList.contains('active'));
+    showMainImage(Math.max(current, 0) + step, step);
+}
+
+// Swipe the picture left or right to change it. Up and down still scrolls.
+(function() {
+    const area = document.querySelector('.product-main');
+    if (!area || productThumbs().length < 2) return;
+    let start = null;
+    area.addEventListener('touchstart', function(e) {
+        start = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    }, { passive: true });
+    area.addEventListener('touchend', function(e) {
+        if (!start) return;
+        const dx = e.changedTouches[0].clientX - start.x;
+        const dy = e.changedTouches[0].clientY - start.y;
+        start = null;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            stepMainImage(dx < 0 ? 1 : -1);
+        }
+    }, { passive: true });
+})();
 </script>
 {{ end }}

@@ -35,11 +35,13 @@
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
+/* Thumbnails are centred along the picture's edge they sit on */
 .product-detail-thumbnails {
     display: flex;
     gap: 0.5rem;
     margin-top: 0.75rem;
     flex-wrap: wrap;
+    justify-content: center;
 }
 
 .product-detail-thumbnails .thumbnail {
@@ -60,6 +62,162 @@
 .product-detail-thumbnails .thumbnail.active {
     border-color: #2c5f2d;
     opacity: 1;
+}
+
+/* Picture thumbnails setting: above (thumbs-top), left (thumbs-left) or
+   right (thumbs-right) of the picture; under it needs no class. Side columns
+   are as tall as the picture, with the thumbnails centred top to bottom, and
+   scroll if more thumbnails than fit. */
+.product-detail-image.thumbs-left,
+.product-detail-image.thumbs-right {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.product-detail-image.thumbs-left {
+    grid-template-columns: 64px 1fr;
+    grid-template-areas: "thumbs main";
+}
+
+.product-detail-image.thumbs-right {
+    grid-template-columns: 1fr 64px;
+    grid-template-areas: "main thumbs";
+}
+
+.thumbs-left .product-main,
+.thumbs-right .product-main {
+    grid-area: main;
+}
+
+.thumbs-left .product-detail-thumbnails,
+.thumbs-right .product-detail-thumbnails {
+    grid-area: thumbs;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    margin-top: 0;
+    overflow-y: auto;
+    /* Don't let the thumbnails make the row taller than the picture */
+    contain: size;
+}
+
+.thumbs-left .product-detail-thumbnails .thumbnail,
+.thumbs-right .product-detail-thumbnails .thumbnail {
+    flex-shrink: 0;
+}
+
+/* Centred top to bottom; when there are too many to fit they start at the
+   top and scroll, rather than being cut off at both ends */
+.thumbs-left .product-detail-thumbnails .thumbnail:first-child,
+.thumbs-right .product-detail-thumbnails .thumbnail:first-child {
+    margin-top: auto;
+}
+
+.thumbs-left .product-detail-thumbnails .thumbnail:last-child,
+.thumbs-right .product-detail-thumbnails .thumbnail:last-child {
+    margin-bottom: auto;
+}
+
+.product-detail-image.thumbs-top {
+    display: flex;
+    flex-direction: column;
+}
+
+.thumbs-top .product-detail-thumbnails {
+    order: -1;
+    margin: 0 0 0.75rem;
+}
+
+/* The picture, with arrows over it on phones */
+.product-main {
+    position: relative;
+}
+
+.product-detail .product-main .product-main-arrow {
+    all: unset;
+    box-sizing: border-box;
+    display: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    color: #1f3a68;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.product-detail .product-main .product-main-arrow:hover {
+    background: #fff;
+}
+
+.product-detail .product-main .product-main-arrow:active {
+    transform: translateY(-50%) scale(0.92);
+}
+
+.product-detail .product-main .product-main-arrow:focus-visible {
+    outline: 3px solid #2f9bd6;
+    outline-offset: 2px;
+}
+
+.product-detail .product-main .product-main-prev { left: 0.5rem; }
+.product-detail .product-main .product-main-next { right: 0.5rem; }
+
+/* A picture changed by an arrow or a swipe slides in from that side */
+#productMainImage.slide-next { animation: product-slide-next 0.25s ease-out; }
+#productMainImage.slide-prev { animation: product-slide-prev 0.25s ease-out; }
+
+@keyframes product-slide-next {
+    from { transform: translateX(24px); opacity: 0.4; }
+}
+
+@keyframes product-slide-prev {
+    from { transform: translateX(-24px); opacity: 0.4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #productMainImage.slide-next,
+    #productMainImage.slide-prev { animation: none; }
+}
+
+/* Phones: whatever the setting, the thumbnails go under the picture, and
+   the picture gets arrows (and can be swiped) */
+@media (max-width: 600px) {
+    .product-detail-image.thumbs-left,
+    .product-detail-image.thumbs-right,
+    .product-detail-image.thumbs-top {
+        display: block;
+    }
+
+    .thumbs-left .product-detail-thumbnails,
+    .thumbs-right .product-detail-thumbnails,
+    .thumbs-top .product-detail-thumbnails {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin: 0.75rem 0 0;
+        overflow-y: visible;
+        contain: none;
+    }
+
+    .thumbs-left .product-detail-thumbnails .thumbnail,
+    .thumbs-right .product-detail-thumbnails .thumbnail {
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+
+    .product-main {
+        touch-action: pan-y pinch-zoom; /* sideways swipes change the picture */
+    }
+
+    .product-detail .product-main .product-main-arrow {
+        display: flex;
+    }
 }
 
 .product-detail-info h1 {

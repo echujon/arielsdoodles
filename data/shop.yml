@@ -1,0 +1,14 @@
+thumbnails: bottom
+categories:
+  - title: Calendars
+    key: calendar
+    order: newest
+  - title: Games
+    key: game
+    order: newest
+  - title: Prints
+    key: print
+    order: year
+  - title: Stickers
+    key: sticker
+    order: az
