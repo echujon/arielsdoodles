@@ -2,7 +2,7 @@
 title: Clowder
 slug: ''
 category: game
-draft: true
+draft: false
 date: 2026-12-19T04:02:00
 price: 35
 image: /images/clowder-instruction.webp
