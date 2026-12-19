@@ -5,7 +5,7 @@ category: game
 draft: true
 date: 2026-12-19T04:02:00
 price: 35
-image: /images/clowder-box.webp
+image: /images/clowder-game-2.webp
 images: []
 thumbnails: ''
 stock: 20
