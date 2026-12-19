@@ -128,47 +128,12 @@
     margin: 0 0 0.75rem;
 }
 
-/* The picture, with arrows over it on phones */
+/* The picture (swipe it on phones to change it) */
 .product-main {
     position: relative;
 }
 
-.product-detail .product-main .product-main-arrow {
-    all: unset;
-    box-sizing: border-box;
-    display: none;
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.85);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-    color: #1f3a68;
-    cursor: pointer;
-    align-items: center;
-    justify-content: center;
-    -webkit-tap-highlight-color: transparent;
-}
-
-.product-detail .product-main .product-main-arrow:hover {
-    background: #fff;
-}
-
-.product-detail .product-main .product-main-arrow:active {
-    transform: translateY(-50%) scale(0.92);
-}
-
-.product-detail .product-main .product-main-arrow:focus-visible {
-    outline: 3px solid #2f9bd6;
-    outline-offset: 2px;
-}
-
-.product-detail .product-main .product-main-prev { left: 0.5rem; }
-.product-detail .product-main .product-main-next { right: 0.5rem; }
-
-/* A picture changed by an arrow or a swipe slides in from that side */
+/* A picture changed by a swipe slides in from that side */
 #productMainImage.slide-next { animation: product-slide-next 0.25s ease-out; }
 #productMainImage.slide-prev { animation: product-slide-prev 0.25s ease-out; }
 
@@ -186,7 +151,7 @@
 }
 
 /* Phones: whatever the setting, the thumbnails go under the picture, and
-   the picture gets arrows (and can be swiped) */
+   the picture can be swiped */
 @media (max-width: 600px) {
     .product-detail-image.thumbs-left,
     .product-detail-image.thumbs-right,
@@ -213,10 +178,6 @@
 
     .product-main {
         touch-action: pan-y pinch-zoom; /* sideways swipes change the picture */
-    }
-
-    .product-detail .product-main .product-main-arrow {
-        display: flex;
     }
 }
 

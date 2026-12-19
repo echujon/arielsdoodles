@@ -170,15 +170,6 @@
               <div class=${'product-detail-image' + (images.length > 0 && thumbClass(get('thumbnails')) ? ` thumbs-${thumbClass(get('thumbnails'))}` : '')}>
                 <div class="product-main">
                   <img id="productMainImage" ref=${mainImg} src=${assetURL(getAsset, mainImage)} alt=${title} />
-                  ${images.length > 0 ? html`
-                    <button type="button" class="product-main-arrow product-main-prev" aria-label="Previous picture"
-                      onClick=${() => setSelected((shown - 1 + gallery.length) % gallery.length)}>
-                      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    </button>
-                    <button type="button" class="product-main-arrow product-main-next" aria-label="Next picture"
-                      onClick=${() => setSelected((shown + 1) % gallery.length)}>
-                      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    </button>` : null}
                 </div>
                 ${images.length > 0 ? html`
                   <div class=${'product-detail-thumbnails pv-draggable' + (drag ? ' pv-dragging' : '')}
