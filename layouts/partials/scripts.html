@@ -7,8 +7,9 @@
 {{ $main := resources.Get "js/main.js" }}
 {{ $demo := resources.Get "js/demo.js" }}
 {{ $arielsdoodles := resources.Get "js/arielsdoodles.js" }}
-{{ $triptych_randomizer := resources.Get "js/triptych-randomizer.js" }}
-{{ $js := slice $jQuery $scrollex $scrolly $browser $breakpoints $util $demo $main $arielsdoodles $triptych_randomizer| resources.Concat
+{{/* triptych-randomizer.js isn't in the bundle: the home page runs it inline
+     right after the triptych (homepage.html), so its pictures load early */}}
+{{ $js := slice $jQuery $scrollex $scrolly $browser $breakpoints $util $demo $main $arielsdoodles | resources.Concat
 "js/bundle.js" | minify }}
 
 <!-- Scripts -->

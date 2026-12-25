@@ -18,6 +18,12 @@
     - loading (optional): Loading attribute (default: "lazy")
     - maxWidth (optional): Shrink the image to at most this many pixels wide (default: 2000).
       The full-resolution original is never published.
+    - priority (optional): true for the big picture at the top of a page. The
+      browser fetches it first (fetchpriority="high"), and it gets its width
+      and height so the page keeps room for it and doesn't jump when it loads.
+      Use with loading "eager". (Not on other pictures: some page styles set
+      only their width, and a height would stretch them.) Phones also get an
+      800px-wide copy instead of the full width.
 */}}
 
 {{ $imagePath := .image }}
@@ -26,6 +32,7 @@
 {{ $quality := .quality | default 85 }}
 {{ $loading := .loading | default "lazy" }}
 {{ $maxWidth := .maxWidth | default 2000 }}
+{{ $priority := .priority | default false }}
 
 {{ if $imagePath }}
   {{ $img := resources.Get $imagePath }}
@@ -35,9 +42,14 @@
     {{ $imgFallback := partial "capped-image.html" (dict "img" $img "max" $maxWidth) }}
     <picture>
       {{/* WebP source */}}
+      {{ if and $priority (gt $imgWebp.Width 1000) }}
+      {{ $phone := partial "capped-image.html" (dict "img" $img "max" 800 "format" (printf "webp q%d" $quality)) }}
+      <source srcset="{{ $phone.RelPermalink }} {{ $phone.Width }}w, {{ $imgWebp.RelPermalink }} {{ $imgWebp.Width }}w" sizes="100vw" type="image/webp">
+      {{ else }}
       <source srcset="{{ $imgWebp.RelPermalink }}" type="image/webp">
+      {{ end }}
       {{/* Fallback image (original format) */}}
-      <img {{ with $class }}class="{{ . }}"{{ end }} src="{{ $imgFallback.RelPermalink }}" alt="{{ $alt }}" loading="{{ $loading }}" />
+      <img {{ with $class }}class="{{ . }}"{{ end }} src="{{ $imgFallback.RelPermalink }}" alt="{{ $alt }}"{{ if $priority }} width="{{ $imgFallback.Width }}" height="{{ $imgFallback.Height }}" fetchpriority="high"{{ end }} loading="{{ $loading }}" />
     </picture>
   {{ else }}
     <p style="color: red;">Error: Image resource not found at path: "{{ $imagePath }}"</p>

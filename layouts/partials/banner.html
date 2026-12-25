@@ -27,6 +27,7 @@
       "quality" 88
       "maxWidth" 2902
       "loading" "eager"
+      "priority" true
     ) }}
   </a>
   {{else}}
@@ -37,8 +38,21 @@
       "image" .
       "alt" "Ariel's Doodles banner"
       "quality" 90
+      "loading" "eager"
+      "priority" true
     ) }}
   </div>
   {{ end }}
   {{ end }}
 </section>
+{{/* Pick the banner's phone or wide style before the page is first drawn.
+     arielsdoodles.js does the same (and keeps it right on rotate/resize), but
+     it loads late on slow phones, and switching then made the page jump. */}}
+<script>
+  (function (b) {
+    if (b && (window.matchMedia('(orientation: portrait)').matches || window.innerWidth <= 980)) {
+      b.classList.remove('style2');
+      b.classList.add('style1');
+    }
+  })(document.currentScript.previousElementSibling);
+</script>

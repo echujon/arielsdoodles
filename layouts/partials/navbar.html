@@ -3,7 +3,7 @@
     <a class="nav-title" href="/">
         {{ $logo := resources.Get "images/AD_Logo_with_doodle.png" }}
         {{ $logoResized := $logo.Resize "200x200 webp" }}
-        <span class="logo"><img src="{{ $logoResized.RelPermalink }}" width="100" height="100"></img> </span>
+        <span class="logo"><img src="{{ $logoResized.RelPermalink }}" width="100" height="100" alt="Ariel's Doodles logo"> </span>
         {{ $banner := resources.Get "images/Banner.png" }}
         {{/* Trim the empty margin around the artwork, then shrink for the web */}}
         {{ $cropW := math.Round (mul $banner.Width 0.926) }}

@@ -1,4 +1,8 @@
-document.addEventListener('DOMContentLoaded', function() {
+// Shows a random picture (and link) in each home page triptych box.
+// Runs inline right after the triptych (homepage.html), so it can start at
+// once; if it's ever loaded before the boxes exist, it waits for them.
+(function () {
+function pickTriptychPictures() {
     const triptychItems = document.querySelectorAll('.triptych-item');
 
     triptychItems.forEach(item => {
@@ -53,4 +57,8 @@ document.addEventListener('DOMContentLoaded', function() {
             item.querySelector('.triptych-link-overlay').href = '#';
         }
     });
-});
+}
+
+if (document.querySelector('.triptych-item')) pickTriptychPictures();
+else document.addEventListener('DOMContentLoaded', pickTriptychPictures);
+})();

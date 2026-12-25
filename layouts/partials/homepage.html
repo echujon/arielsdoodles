@@ -1,12 +1,13 @@
 <section class="wrapper style special">
     <div class="inner triptych-section">
-        {{ range .triptych_sections }}
+        {{ range $n, $section := .triptych_sections }}{{ with $section }}
             {{ $processedSectionItems := slice }}
             {{ range .section_items }}
                 {{ $originalImage := resources.Get .image }}
                 {{ if $originalImage }}
-                    {{ $webpImage := partial "capped-image.html" (dict "img" $originalImage "max" 1200 "format" "webp q85") }}
-                    {{ $fallbackImage := partial "capped-image.html" (dict "img" $originalImage "max" 1200) }}
+                    {{/* Boxes are at most 400px wide: 800px is sharp on any screen */}}
+                    {{ $webpImage := partial "capped-image.html" (dict "img" $originalImage "max" 800 "format" "webp q85") }}
+                    {{ $fallbackImage := partial "capped-image.html" (dict "img" $originalImage "max" 800) }}
                     {{ $processedItem := dict
                         "image" $fallbackImage.RelPermalink
                         "webp" $webpImage.RelPermalink
@@ -37,12 +38,18 @@
                 <div class="image">
                     <picture>
                         <source srcset="" type="image/webp">
-                        <img src="" alt="" loading="lazy" />
+                        {{/* The first one is on the first screen on phones */}}
+                        <img src="" alt="" {{ if eq $n 0 }}fetchpriority="high"{{ else }}loading="lazy"{{ end }} />
                     </picture>
                 </div>
                 <h3 class="doodles-font">{{ $displayTitle }}</h3>
                 <p>{{ .content }}</p>
             </div>
-        {{ end }}
+        {{ end }}{{ end }}
     </div>
 </section>
+{{/* Picks each box's random picture now, while the page is still loading,
+     so the pictures start downloading straight away */}}
+{{ with resources.Get "js/triptych-randomizer.js" }}
+<script>{{ (. | minify).Content | safeJS }}</script>
+{{ end }}

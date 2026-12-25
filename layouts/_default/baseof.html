@@ -32,7 +32,12 @@
 
 	{{ if .Site.Params.enableShop }}
 	<!-- Shopping Cart Script -->
+	{{/* Stripe's script is big (about 280 KB) and only the checkout uses it, so
+	     it loads on shop pages only (Stripe's fraud checks still see shoppers
+	     browsing the shop before they pay), not on the rest of the site */}}
+	{{ if eq .Section "shop" }}
 	<script src="https://js.stripe.com/v3/" defer></script>
+	{{ end }}
 	<script>
 		window.CART_WORKER_URL = '{{ .Site.Params.cartWorkerURL }}';
 		window.STRIPE_PUBLISHABLE_KEY = '{{ .Site.Params.stripePublishableKey }}';

@@ -5,6 +5,8 @@
                         <script async data-uid="40b8c50695"
                                 src="https://arielsdoodles.ck.page/40b8c50695/index.js"></script>
                 </div>
+                {{/* All icons here use the solid or brands icon fonts, so pages never
+                     download the regular one (about 390 KB) */}}
                 <ul class="icons">
                         {{ with .Site.Params.social.github }}<li><a target="_blank" href="{{.}}"
                                         class="icon brands style2 fa-github"><span class="label">Github</span></a></li>
@@ -19,7 +21,7 @@
                                         class="icon brands style2 fa-reddit"><span class="label">Reddit</span></a></li>
                         {{end}}
                         {{ with .Site.Params.social.email }}<li><a target="_blank" href="mailto:{{.}}"
-                                        class="fav icon style2 fa-envelope"><span class="label">Email</span></a></li>
+                                        class="fav icon solid style2 fa-envelope"><span class="label">Email</span></a></li>
                         {{end}}
                 </ul>
                 <p>Ariel's Doodles &copy; {{.Site.Copyright}}</p>
@@ -34,9 +36,4 @@
 {{range .Site.Params.asset.main_js -}}
 <script type="text/javascript" src="{{ . | relURL }}"></script>
 {{- end }}
-{{ $script := resources.Get "js/triptych-randomizer.js" }}
-{{ if $script }}
-<script src="{{ $script.RelPermalink }}"></script>
-{{ else }}
-{{ warnf "triptych-randomizer.js not found in assets/js/ or could not be processed." }}
-{{ end }}
+{{/* triptych-randomizer.js runs inline on the home page (homepage.html) */}}
