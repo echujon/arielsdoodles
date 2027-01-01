@@ -40,19 +40,27 @@
 
             {{/* NEW LOGIC: Randomly select ONE item for the main section title using shuffle */}}
             {{ $displayTitle := .title }}
+            {{/* The first box is on the first screen on phones, and its picture is
+                 the biggest thing there. Its random pick is made when the site is
+                 built and written into the page, so the browser can start
+                 downloading it at once instead of waiting for the script. (It
+                 changes with each deploy; the other boxes change on every visit.) */}}
+            {{ $picked := dict }}
+            {{ if and (eq $n 0) $processedSectionItems }}
+                {{ $picked = index (shuffle $processedSectionItems) 0 }}
+            {{ end }}
             <div class="triptych-item"
                  data-section-title="{{ .title }}"       data-section-content="{{ .content }}"
-                 data-section-items='{{ $processedSectionItems | jsonify }}'>
+                 data-section-items='{{ $processedSectionItems | jsonify }}'{{ with $picked.image }} data-picked{{ end }}>
 
                 {{/* The link covers the whole box but has no text of its own, so it gets a
                      name for screen readers and AI agents */}}
-                <a href="#" class="triptych-link-overlay" aria-label="{{ .title }}"></a>
+                <a href="{{ $picked.link | default "#" }}" class="triptych-link-overlay" aria-label="{{ .title }}"></a>
 
                 <div class="image">
                     <picture>
-                        <source srcset="" sizes="(max-width: 736px) 360px, 300px" type="image/webp">
-                        {{/* The first one is on the first screen on phones */}}
-                        <img src="" alt="" {{ if eq $n 0 }}fetchpriority="high"{{ else }}loading="lazy"{{ end }} />
+                        <source srcset="{{ $picked.webp }}" sizes="(max-width: 736px) 360px, 300px" type="image/webp">
+                        <img src="{{ $picked.image }}" alt="{{ with $picked.image }}{{ $picked.itemTitle | default $section.title }}{{ end }}" {{ if eq $n 0 }}fetchpriority="high"{{ else }}loading="lazy"{{ end }} />
                     </picture>
                 </div>
                 <h3 class="doodles-font">{{ $displayTitle }}</h3>

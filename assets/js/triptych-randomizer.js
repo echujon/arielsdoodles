@@ -6,6 +6,9 @@ function pickTriptychPictures() {
     const triptychItems = document.querySelectorAll('.triptych-item');
 
     triptychItems.forEach(item => {
+        // The first box's picture is already chosen in the page (homepage.html)
+        if (item.hasAttribute('data-picked')) return;
+
         const sectionItemsJson = item.dataset.sectionItems;
         let items = [];
 

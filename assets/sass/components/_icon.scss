@@ -13,8 +13,19 @@
 		position: relative;
 		text-align: center;
 
+		// Hidden on screen but still read out, so icon-only links (Facebook,
+		// Instagram, Email...) have a name for screen readers and AI agents.
+		// (display: none would hide it from them too.)
 		> .label {
-			display: none;
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			padding: 0;
+			margin: -1px;
+			overflow: hidden;
+			clip: rect(0, 0, 0, 0);
+			white-space: nowrap;
+			border: 0;
 		}
 
 		&:before {
