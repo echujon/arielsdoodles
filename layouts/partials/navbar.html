@@ -8,8 +8,13 @@
         {{/* Trim the empty margin around the artwork, then shrink for the web */}}
         {{ $cropW := math.Round (mul $banner.Width 0.926) }}
         {{ $cropH := math.Round (mul $banner.Height 0.785) }}
-        {{ $bannerImg := ($banner.Crop (printf "%dx%d Center" (int $cropW) (int $cropH))).Resize "720x webp q90" }}
-        <span class="nav-text"><img class="nav-banner" src="{{ $bannerImg.RelPermalink }}" width="{{ $bannerImg.Width }}" height="{{ $bannerImg.Height }}" alt="Ariel's Doodles"></span>
+        {{ $bannerCrop := $banner.Crop (printf "%dx%d Center" (int $cropW) (int $cropH)) }}
+        {{ $bannerImg := $bannerCrop.Resize "720x webp q90" }}
+        {{/* Shown about 120-165px wide on phones and up to about 310px on big
+             screens, so smaller copies let each screen pick what it needs */}}
+        {{ $banner300 := $bannerCrop.Resize "300x webp q90" }}
+        {{ $banner480 := $bannerCrop.Resize "480x webp q90" }}
+        <span class="nav-text"><img class="nav-banner" src="{{ $bannerImg.RelPermalink }}" srcset="{{ $banner300.RelPermalink }} 300w, {{ $banner480.RelPermalink }} 480w, {{ $bannerImg.RelPermalink }} 720w" sizes="(max-width: 380px) 120px, (max-width: 850px) 165px, 310px" width="{{ $bannerImg.Width }}" height="{{ $bannerImg.Height }}" alt="Ariel's Doodles"></span>
     </a>
     {{ if and $isCheckout site.Params.enableShop }}
     <!-- Checkout: cart icon goes to the cart page -->

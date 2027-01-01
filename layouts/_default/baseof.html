@@ -5,7 +5,7 @@
 	Ported from Story by HTML5UP.
 	This Hugo theme is licensed under the Creative Commons Attribution 3.0 License.
 -->
-<html>
+<html lang="en">
 
 {{ partial "head" . }}
 
@@ -14,14 +14,14 @@
 	{{ partial "navbar.html" .}}
 
 	<!-- Wrapper -->
-	<div id="wrapper" class="{{.Params.id}}-page divided">
+	<main id="wrapper" class="{{.Params.id}}-page divided">
 		{{- if and (eq .Section "shop") (not site.Params.enableShop) }}
 		{{/* Shown on every shop page until enableShop is turned on */}}
 		<p class="shop-coming-soon">Our shop is coming soon! Items can't be purchased just yet.</p>
 		{{- end }}
 		{{- block "main" . }}{{- end }}
-		<!-- Wrapper -->
-	</div>
+		<!-- /Wrapper -->
+	</main>
 
 	{{ if .Site.Params.enableShop }}
 	<!-- Shopping Cart Modal -->

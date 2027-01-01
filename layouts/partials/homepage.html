@@ -5,12 +5,23 @@
             {{ range .section_items }}
                 {{ $originalImage := resources.Get .image }}
                 {{ if $originalImage }}
-                    {{/* Boxes are at most 400px wide: 800px is sharp on any screen */}}
+                    {{/* Pictures show at most about 354px wide (phones) and 300px
+                         (computers). Three sizes let each screen pick the
+                         smallest sharp one: 400 for ordinary screens, 640 for
+                         most phones, 800 for very sharp screens. */}}
                     {{ $webpImage := partial "capped-image.html" (dict "img" $originalImage "max" 800 "format" "webp q85") }}
+                    {{ $webpSet := slice }}
+                    {{ range slice 400 640 }}
+                        {{ if lt . $webpImage.Width }}
+                            {{ $c := partial "capped-image.html" (dict "img" $originalImage "max" . "format" "webp q85") }}
+                            {{ $webpSet = $webpSet | append (printf "%s %dw" $c.RelPermalink $c.Width) }}
+                        {{ end }}
+                    {{ end }}
+                    {{ $webpSet = $webpSet | append (printf "%s %dw" $webpImage.RelPermalink $webpImage.Width) }}
                     {{ $fallbackImage := partial "capped-image.html" (dict "img" $originalImage "max" 800) }}
                     {{ $processedItem := dict
                         "image" $fallbackImage.RelPermalink
-                        "webp" $webpImage.RelPermalink
+                        "webp" (delimit $webpSet ", ")
                         "link" .link
                         "itemTitle" .title 
                     }}
@@ -33,11 +44,13 @@
                  data-section-title="{{ .title }}"       data-section-content="{{ .content }}"
                  data-section-items='{{ $processedSectionItems | jsonify }}'>
 
-                <a href="#" class="triptych-link-overlay"></a>
+                {{/* The link covers the whole box but has no text of its own, so it gets a
+                     name for screen readers and AI agents */}}
+                <a href="#" class="triptych-link-overlay" aria-label="{{ .title }}"></a>
 
                 <div class="image">
                     <picture>
-                        <source srcset="" type="image/webp">
+                        <source srcset="" sizes="(max-width: 736px) 360px, 300px" type="image/webp">
                         {{/* The first one is on the first screen on phones */}}
                         <img src="" alt="" {{ if eq $n 0 }}fetchpriority="high"{{ else }}loading="lazy"{{ end }} />
                     </picture>

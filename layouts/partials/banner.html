@@ -34,10 +34,11 @@
   {{/* Only show background image if landingBanner is not set */}}
   {{ with .image }}
   <div class="image">
+    {{/* Quality 75 looks the same as 90 for this drawing and is about 30% smaller */}}
     {{ partial "webpImage.html" (dict
       "image" .
       "alt" "Ariel's Doodles banner"
-      "quality" 90
+      "quality" 75
       "loading" "eager"
       "priority" true
     ) }}
